@@ -45,6 +45,9 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large" },
   },
   formatDetection: { telephone: false },
+  verification: {
+    google: "Wq-5QsEna1XxZSwfjETzVkEiCgRYBynck1HNpthm_jA",
+  },
 };
 
 export const viewport: Viewport = {
