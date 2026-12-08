@@ -1,4 +1,4 @@
-import Link from "next/link";
+// import Link from "next/link";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -35,11 +35,13 @@ const AboutPage = () => {
       <p className="text-zinc-600 dark:text-zinc-300">
         Most online audio cutters require an upload-wait-download cycle and
         bury the tool behind ads or paywalls. We wanted something instant,
-        transparent about how it earns money (see our{" "}
+        transparent about how it earns money, and safe enough to use with
+        sensitive recordings.
+        {/* (see our{" "}
         <Link href="/monetization" className="text-violet-600 hover:underline">
           Support Us
         </Link>{" "}
-        page), and safe enough to use with sensitive recordings.
+        page) */}
       </p>
     </div>
   );

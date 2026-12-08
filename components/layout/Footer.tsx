@@ -40,7 +40,7 @@ const Footer = () => {
         <div id="donate">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-200">Support this project</p>
           <ul className="space-y-2">
-            <li><Link href="/monetization" className="transition hover:text-violet-600 dark:hover:text-violet-400">How we earn money</Link></li>
+            {/* <li><Link href="/monetization" className="transition hover:text-violet-600 dark:hover:text-violet-400">How we earn money</Link></li> */}
             <li><a href="https://www.buymeacoffee.com" target="_blank" rel="noopener noreferrer" className="transition hover:text-violet-600 dark:hover:text-violet-400">☕ Buy me a coffee</a></li>
             <li><a href="https://www.paypal.com" target="_blank" rel="noopener noreferrer" className="transition hover:text-violet-600 dark:hover:text-violet-400">💳 Donate via PayPal</a></li>
             <li><a href="https://ko-fi.com" target="_blank" rel="noopener noreferrer" className="transition hover:text-violet-600 dark:hover:text-violet-400">🎁 Ko‑fi tip jar</a></li>

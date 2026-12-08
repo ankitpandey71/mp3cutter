@@ -7,7 +7,7 @@ const links = [
   { href: "/", label: "Cutter", hideOnMobile: false },
   { href: "/tools", label: "All tools", hideOnMobile: false },
   { href: "/about", label: "About", hideOnMobile: true },
-  { href: "/monetization", label: "Funding", hideOnMobile: true },
+  // { href: "/monetization", label: "Funding", hideOnMobile: true },
 ];
 
 const NavLinks = () => {
