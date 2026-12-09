@@ -30,6 +30,20 @@ const buildJsonLd = (tool: Tool) => {
               url: siteConfig.url,
               description: siteConfig.description,
               inLanguage: "en",
+              publisher: { "@id": `${siteConfig.url}/#organization` },
+            },
+            {
+              "@type": "Organization",
+              "@id": `${siteConfig.url}/#organization`,
+              name: siteConfig.name,
+              url: siteConfig.url,
+              // 512x512 PNG rendered by app/icon.tsx; Google wants >=112x112
+              logo: {
+                "@type": "ImageObject",
+                url: `${siteConfig.url}/icon`,
+                width: 512,
+                height: 512,
+              },
             },
           ]
         : [
