@@ -18,12 +18,12 @@ const Navbar = () => {
 
         <nav aria-label="Main" className="flex items-center gap-1">
           <NavLinks />
-          <a
+          {/* <a
             href="#donate"
             className="btn-primary ml-1 hidden px-4 py-2 text-sm sm:inline-flex"
           >
             Support us
-          </a>
+          </a> */}
         </nav>
       </div>
     </header>

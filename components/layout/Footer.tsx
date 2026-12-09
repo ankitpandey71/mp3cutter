@@ -4,7 +4,7 @@ import { tools } from "@/lib/tools";
 const Footer = () => {
   return (
     <footer className="mt-16 border-t border-zinc-900/5 py-12 text-sm text-zinc-500 dark:border-white/5 dark:text-zinc-400">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] sm:px-6">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr] sm:px-6">
         <div>
           <p className="text-base font-semibold text-zinc-900 dark:text-white">
             Snip<span className="text-gradient">Audio</span>
@@ -37,15 +37,15 @@ const Footer = () => {
           </ul>
         </div>
 
-        <div id="donate">
+        {/* <div id="donate">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-200">Support this project</p>
           <ul className="space-y-2">
-            {/* <li><Link href="/monetization" className="transition hover:text-violet-600 dark:hover:text-violet-400">How we earn money</Link></li> */}
+            <li><Link href="/monetization" className="transition hover:text-violet-600 dark:hover:text-violet-400">How we earn money</Link></li>
             <li><a href="https://www.buymeacoffee.com" target="_blank" rel="noopener noreferrer" className="transition hover:text-violet-600 dark:hover:text-violet-400">☕ Buy me a coffee</a></li>
             <li><a href="https://www.paypal.com" target="_blank" rel="noopener noreferrer" className="transition hover:text-violet-600 dark:hover:text-violet-400">💳 Donate via PayPal</a></li>
             <li><a href="https://ko-fi.com" target="_blank" rel="noopener noreferrer" className="transition hover:text-violet-600 dark:hover:text-violet-400">🎁 Ko‑fi tip jar</a></li>
           </ul>
-        </div>
+        </div> */}
       </div>
       <p className="mx-auto mt-10 max-w-6xl px-4 text-xs text-zinc-400 sm:px-6 dark:text-zinc-500">
         © {new Date().getFullYear()} SnipAudio. All processing happens locally in your browser.
