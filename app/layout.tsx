@@ -59,6 +59,7 @@ export const viewport: Viewport = {
 };
 
 const GTM_ID = "GTM-TV6DVQ4Q";
+const GA_MEASUREMENT_ID = "G-NL43JX4VBZ";
 
 const RootLayout = ({ children }: LayoutProps<"/">) => {
   return (
@@ -70,8 +71,14 @@ const RootLayout = ({ children }: LayoutProps<"/">) => {
         {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
+gtag('config', '${GA_MEASUREMENT_ID}');
 dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});`}
       </Script>
+      <Script
+        id="ga4-loader"
+        src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+        strategy="afterInteractive"
+      />
       <Script
         id="gtm-loader"
         src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
