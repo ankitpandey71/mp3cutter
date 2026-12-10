@@ -5,7 +5,7 @@ import { tools } from "@/lib/tools";
 describe("llms.txt", () => {
   it("follows the llmstxt.org shape: H1, summary blockquote, link sections", () => {
     const lines = buildLlmsTxt().split("\n");
-    expect(lines[0]).toBe("# SnipAudio");
+    expect(lines[0]).toBe("# MP3 Cut Karo");
     expect(lines[2]).toMatch(/^> \S/);
     expect(lines).toContain("## Tools");
   });

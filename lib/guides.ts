@@ -66,7 +66,7 @@ export const iphoneRingtoneGuide = guide({
       heading: "What you need",
       paragraphs: [
         "An iPhone on iOS 26 or later, and the song as a file — an MP3 or M4A you own, a voice memo, or a video's soundtrack. Songs streamed from Apple Music, Spotify and other subscriptions are copy-protected and can't be used.",
-        "The clip has to be shorter than 30 seconds, or iOS won't offer it as a ringtone. That's why SnipAudio's Ringtone Maker starts with a 29-second selection.",
+        "The clip has to be shorter than 30 seconds, or iOS won't offer it as a ringtone. That's why MP3 Cut Karo's Ringtone Maker starts with a 29-second selection.",
       ],
     },
     {
@@ -109,7 +109,7 @@ export const iphoneRingtoneGuide = guide({
     {
       question: "Is it free to make an iPhone ringtone this way?",
       answer:
-        "Yes. iOS 26's Use as Ringtone is built in, and SnipAudio's Ringtone Maker is free with no signup or watermark. You don't need to buy a tone from the iTunes Store.",
+        "Yes. iOS 26's Use as Ringtone is built in, and MP3 Cut Karo's Ringtone Maker is free with no signup or watermark. You don't need to buy a tone from the iTunes Store.",
     },
     {
       question: "Can I use a song from Apple Music or Spotify?",
@@ -190,7 +190,7 @@ export const ringtoneHindiGuide = guide({
   faqs: [
     {
       question: "क्या रिंगटोन बनाना फ्री है?",
-      answer: "हां। SnipAudio पूरी तरह फ्री है — कोई साइन-अप नहीं, कोई वॉटरमार्क नहीं और कोई लिमिट नहीं।",
+      answer: "हां। MP3 Cut Karo पूरी तरह फ्री है — कोई साइन-अप नहीं, कोई वॉटरमार्क नहीं और कोई लिमिट नहीं।",
     },
     {
       question: "रिंगटोन कितने सेकंड की होनी चाहिए?",

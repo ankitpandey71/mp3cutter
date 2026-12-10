@@ -16,24 +16,24 @@ interface Message {
 
 const LABELS = {
   en: {
-    open: "Help — ask about SnipAudio",
+    open: "Help — ask about MP3 Cut Karo",
     close: "Close help",
-    title: "SnipAudio help",
+    title: "MP3 Cut Karo help",
     placeholder: "Ask how to cut, join, convert…",
     send: "Send",
     reset: "Start over",
     loading: "Loading…",
-    privacy: "Answers come from SnipAudio's own help pages — nothing you type leaves your browser.",
+    privacy: "Answers come from MP3 Cut Karo's own help pages — nothing you type leaves your browser.",
   },
   hi: {
-    open: "मदद — SnipAudio के बारे में पूछें",
+    open: "मदद — MP3 Cut Karo के बारे में पूछें",
     close: "मदद बंद करें",
-    title: "SnipAudio मदद",
+    title: "MP3 Cut Karo मदद",
     placeholder: "अपना सवाल लिखें…",
     send: "भेजें",
     reset: "फिर से शुरू करें",
     loading: "लोड हो रहा है…",
-    privacy: "जवाब SnipAudio के अपने हेल्प पेजों से आते हैं — आप जो लिखते हैं वह आपके ब्राउज़र से बाहर नहीं जाता।",
+    privacy: "जवाब MP3 Cut Karo के अपने हेल्प पेजों से आते हैं — आप जो लिखते हैं वह आपके ब्राउज़र से बाहर नहीं जाता।",
   },
 };
 

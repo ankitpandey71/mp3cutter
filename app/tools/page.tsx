@@ -32,7 +32,7 @@ const ToolsPage = () => {
           type: "CollectionPage",
           // Matches the middle crumb of every tool page: Home › Audio tools › …
           crumb: "Audio tools",
-          extra: [itemListNode("/tools", "SnipAudio audio tools", [...mainTools, ...conversionTools])],
+          extra: [itemListNode("/tools", "MP3 Cut Karo audio tools", [...mainTools, ...conversionTools])],
         })}
       />
       <div className="text-center">

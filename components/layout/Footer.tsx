@@ -7,7 +7,7 @@ const Footer = () => {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] sm:px-6">
         <div>
           <p className="text-base font-semibold text-zinc-900 dark:text-white">
-            Snip<span className="text-gradient">Audio</span>
+            MP3 Cut <span className="text-gradient">Karo</span>
           </p>
           <p className="mt-3 max-w-xs leading-relaxed">
             Free, private, browser-based MP3 cutter. No uploads, no watermarks,
@@ -59,7 +59,7 @@ const Footer = () => {
         </div> */}
       </div>
       <p className="mx-auto mt-10 max-w-6xl px-4 text-xs text-zinc-400 sm:px-6 dark:text-zinc-500">
-        © {new Date().getFullYear()} SnipAudio. All processing happens locally in your browser.
+        © {new Date().getFullYear()} MP3 Cut Karo. All processing happens locally in your browser.
       </p>
     </footer>
   );

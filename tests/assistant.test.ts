@@ -49,7 +49,7 @@ describe("help assistant", () => {
     expect(answer("my file won't open").text).toMatch(/decode/);
   });
 
-  it("says plainly what SnipAudio can't do, instead of sending people to the wrong tool", () => {
+  it("says plainly what MP3 Cut Karo can't do, instead of sending people to the wrong tool", () => {
     for (const question of ["how to remove vocals from a song", "youtube to mp3", "transcribe audio to text", "boost bass"]) {
       const reply = answer(question);
       expect(reply.text, question).toMatch(/^(No|There's no)/);

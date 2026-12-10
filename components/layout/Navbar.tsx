@@ -12,7 +12,7 @@ const Navbar = () => {
             </svg>
           </span>
           <span className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
-            Snip<span className="text-gradient">Audio</span>
+            MP3 Cut <span className="text-gradient">Karo</span>
           </span>
         </Link>
 

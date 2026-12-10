@@ -14,6 +14,7 @@
  */
 
 const KEY = "e597dbf694dbe095730c52b9577cc036";
+// Set NEXT_PUBLIC_SITE_URL to https://mp3cutkaro.com once that domain is live
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://snipaudio.vercel.app").replace(/\/$/, "");
 const ENDPOINT = "https://api.indexnow.org/indexnow";
 

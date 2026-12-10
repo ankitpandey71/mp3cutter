@@ -160,7 +160,7 @@ export const mp3Cutter: Tool = {
   ],
   faqs: [
     {
-      question: "Is SnipAudio really free?",
+      question: "Is MP3 Cut Karo really free?",
       answer:
         "Yes. Cutting, fading and exporting are completely free, with no watermark, no sign-up or login, and no limit on the number of files.",
     },
@@ -169,7 +169,7 @@ export const mp3Cutter: Tool = {
     {
       question: "How do I cut out the middle of a song?",
       answer:
-        "Select the part you want to remove, switch the selection to “Cut it out”, and download. SnipAudio deletes the highlighted section and joins the two ends with a tiny crossfade, so there's no click at the join. Use “Preview the cut” to hear it first.",
+        "Select the part you want to remove, switch the selection to “Cut it out”, and download. MP3 Cut Karo deletes the highlighted section and joins the two ends with a tiny crossfade, so there's no click at the join. Use “Preview the cut” to hear it first.",
     },
     {
       question: "Can I cut an MP3 without losing quality?",
@@ -184,7 +184,7 @@ export const mp3Cutter: Tool = {
     {
       question: "How do I cut a song on iPhone or Android?",
       answer:
-        "Open SnipAudio in Safari or Chrome — there's no app to install. Tap the drop area to pick a song from Files or your music folder, drag the handles or use “Start at playhead” and “End at playhead” to set the cut, then download. It works the same way on Windows, Mac, Linux and iPad.",
+        "Open MP3 Cut Karo in Safari or Chrome — there's no app to install. Tap the drop area to pick a song from Files or your music folder, drag the handles or use “Start at playhead” and “End at playhead” to set the cut, then download. It works the same way on Windows, Mac, Linux and iPad.",
     },
     {
       question: "Can I also join MP3 files or make a ringtone?",
@@ -781,7 +781,7 @@ export const fadeTool: Tool = {
   effect: "fade",
   name: "Fade In & Fade Out",
   tagline: "Add smooth fade in and fade out to any track.",
-  metaTitle: "Fade In Fade Out Audio Online — Add Fade to MP3 Free",
+  metaTitle: "Fade In Fade Out Audio Online — Add Fades to MP3",
   description:
     "Add a fade in and fade out to any MP3 or song online, up to 20 seconds each, so it starts and ends smoothly. Free audio fader — no upload, no sign-up.",
   keywords: [
@@ -1562,7 +1562,7 @@ export const hindiCutter: Tool = {
     {
       question: "क्या गाना कट करने के लिए कोई ऐप डाउनलोड करना होगा?",
       answer:
-        "नहीं। SnipAudio सीधे Chrome या Safari में चलता है — Android, iPhone, Windows और Mac, सब पर। कोई ऐप इंस्टॉल नहीं करना पड़ता।",
+        "नहीं। MP3 Cut Karo सीधे Chrome या Safari में चलता है — Android, iPhone, Windows और Mac, सब पर। कोई ऐप इंस्टॉल नहीं करना पड़ता।",
     },
     {
       question: "Ringtone kaise banaye?",

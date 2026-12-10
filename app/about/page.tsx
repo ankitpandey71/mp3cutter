@@ -4,7 +4,7 @@ import { contentPageJsonLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/site";
 
 const description =
-  "Learn how SnipAudio's free, browser-based MP3 cutter trims audio privately on your own device — no uploads, no signup, no watermark.";
+  "Learn how MP3 Cut Karo's free, browser-based MP3 cutter trims audio privately on your own device — no uploads, no signup, no watermark.";
 
 export const metadata = pageMetadata({
   title: "About",
@@ -15,10 +15,10 @@ export const metadata = pageMetadata({
 const AboutPage = () => {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-14 leading-relaxed sm:px-6">
-      <JsonLd data={contentPageJsonLd({ path: "/about", name: "About SnipAudio", description, type: "AboutPage" })} />
-      <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white">About SnipAudio</h1>
+      <JsonLd data={contentPageJsonLd({ path: "/about", name: "About MP3 Cut Karo", description, type: "AboutPage" })} />
+      <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white">About MP3 Cut Karo</h1>
       <p className="text-zinc-600 dark:text-zinc-300">
-        SnipAudio is a free, browser-based audio cutter built for anyone who
+        MP3 Cut Karo is a free, browser-based audio cutter built for anyone who
         needs a quick, no-fuss way to trim a song, podcast, or voice memo.
         Unlike most online cutters, nothing is ever uploaded to a server —
         your file is decoded, edited, and exported entirely on your own

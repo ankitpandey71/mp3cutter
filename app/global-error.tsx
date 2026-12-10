@@ -28,9 +28,9 @@ const GlobalError = ({
         fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif",
       }}
     >
-      <title>Something went wrong | SnipAudio</title>
+      <title>Something went wrong | MP3 Cut Karo</title>
       <h1 style={{ fontSize: 28, fontWeight: 600, margin: 0 }}>
-        SnipAudio couldn&apos;t load
+        MP3 Cut Karo couldn&apos;t load
       </h1>
       <p style={{ margin: 0, color: "#a1a1aa", fontSize: 14, maxWidth: 420 }}>
         An unexpected error stopped the page from rendering. Reloading usually fixes it.

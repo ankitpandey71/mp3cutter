@@ -9,11 +9,11 @@ const resolveSiteUrl = (): string => {
 };
 
 export const siteConfig = {
-  name: "SnipAudio",
+  name: "MP3 Cut Karo",
   url: resolveSiteUrl().replace(/\/$/, ""),
   // Leads with the phrases people actually type ("mp3 cutter online free",
   // "trim audio"), per Google autocomplete in the US and India, Dec 2026
-  title: "MP3 Cutter Online Free — Cut & Trim Audio, No Upload | SnipAudio",
+  title: "MP3 Cutter Online Free — Trim Audio, No Upload | MP3 Cut Karo",
   description:
     "Free online audio cutter: cut MP3s, trim songs and clip audio from videos on iPhone, Android or PC. Keep or remove any part, add fades — no upload, no sign-up.",
   /** The home cutter's search terms; also the default for pages that set none */

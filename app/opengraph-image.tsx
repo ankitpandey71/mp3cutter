@@ -1,6 +1,6 @@
 import { OG_SIZE, renderOgImage } from "@/lib/og";
 
-export const alt = "SnipAudio — free online MP3 cutter that runs in your browser";
+export const alt = "MP3 Cut Karo — free online MP3 cutter that runs in your browser";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 

@@ -19,7 +19,7 @@ describe("guides", () => {
 
   it("fit search-result limits", () => {
     for (const g of guides) {
-      expect(`${g.metaTitle} | SnipAudio`.length, g.slug).toBeLessThanOrEqual(75);
+      expect(`${g.metaTitle} | MP3 Cut Karo`.length, g.slug).toBeLessThanOrEqual(75);
       expect(g.description.length, g.slug).toBeLessThanOrEqual(170);
       expect(g.faqs.length).toBeGreaterThanOrEqual(3);
     }

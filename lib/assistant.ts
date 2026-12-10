@@ -40,7 +40,7 @@ const STOPWORDS = new Set(
     "a an the i im i'm me my mine we our you your it its it's is are was were be been am can could do does did " +
     "how what which who whom why when where to of in on for with from by at and or if so this that these those " +
     "there here please want wanna need like just get got make made into up about any some will would should " +
-    "not no yes there's thing things way use using tool tools site website snipaudio online " +
+    "not no yes there's thing things way use using tool tools site website snipaudio mp3cutkaro karo online " +
     "kya ye yeh hai hain ka ki ke ko se aur bhi tha ho " +
     "का की के में से को है हैं और या भी कर करें करे क्या ये यह"
   ).split(" ")
@@ -162,7 +162,7 @@ interface Fact {
 /** Site-wide answers that don't belong to one tool. Keep them in step with lib/llms.ts. */
 const FACTS: Fact[] = [
   {
-    question: "Is SnipAudio free?",
+    question: "Is MP3 Cut Karo free?",
     answer:
       "Yes. Every tool is free, with no sign-up, no watermark and no limit on how many files you process.",
     terms: "free cost costs price pay paid money subscription premium pro signup sign register account login watermark trial",
@@ -206,9 +206,9 @@ const FACTS: Fact[] = [
     terms: "long take takes time fast quick wait waiting processing slow stuck loading",
   },
   {
-    question: "Does SnipAudio work offline?",
+    question: "Does MP3 Cut Karo work offline?",
     answer:
-      "You need an internet connection to open SnipAudio, but the audio itself is processed on your device, never on a server.",
+      "You need an internet connection to open MP3 Cut Karo, but the audio itself is processed on your device, never on a server.",
     terms: "offline internet connection wifi data network",
   },
   {
@@ -225,7 +225,7 @@ const FACTS: Fact[] = [
     terms: "noise noisy background hiss hum denoise denoising reduce reduction remove cancel cancellation",
   },
   {
-    question: "Can SnipAudio remove vocals?",
+    question: "Can MP3 Cut Karo remove vocals?",
     answer:
       "No — there's no vocal remover or karaoke tool, and none of the tools can separate a voice from the music behind it.",
     terms: "vocal vocals remove remover karaoke instrumental acapella isolate separate separation stems",
@@ -233,12 +233,12 @@ const FACTS: Fact[] = [
   {
     question: "Can I download audio from YouTube or a link?",
     answer:
-      "No. SnipAudio only works with files on your device — it can't download from YouTube, Instagram, Spotify or any other site. If you have a video saved on your device, Video to MP3 pulls out its sound.",
+      "No. MP3 Cut Karo only works with files on your device — it can't download from YouTube, Instagram, Spotify or any other site. If you have a video saved on your device, Video to MP3 pulls out its sound.",
     terms: "youtube link links url urls instagram spotify soundcloud facebook download downloader paste website",
   },
   {
     question: "Can it turn speech into text?",
-    answer: "No. SnipAudio edits audio; it doesn't transcribe speech or make subtitles.",
+    answer: "No. MP3 Cut Karo edits audio; it doesn't transcribe speech or make subtitles.",
     terms: "transcribe transcription text subtitle subtitles caption captions speech words dictation",
   },
   {
@@ -250,7 +250,7 @@ const FACTS: Fact[] = [
   {
     question: "Does it work on my phone?",
     answer:
-      "Yes. SnipAudio works in current Chrome, Edge, Firefox and Safari on Android, iPhone, Windows and Mac — there's no app to install.",
+      "Yes. MP3 Cut Karo works in current Chrome, Edge, Firefox and Safari on Android, iPhone, Windows and Mac — there's no app to install.",
     terms: "phone mobile android iphone ipad tablet browser browsers chrome safari firefox edge install windows mac pc laptop computer",
   },
 ];
@@ -459,7 +459,7 @@ const DEFAULT_STARTERS = [
   "Are my files uploaded anywhere?",
 ];
 
-const MORE = "What else can SnipAudio do?";
+const MORE = "What else can MP3 Cut Karo do?";
 
 /** The language of the page at `path`, for the chat's own labels */
 export const pageLanguage = (path?: string): string => (path ? getToolByPath(path)?.language : undefined) ?? "en";
@@ -475,8 +475,8 @@ export const welcome = (path?: string): AssistantReply => {
   const hindi = path ? getToolByPath(path)?.language === "hi" : false;
   return {
     text: hindi
-      ? "नमस्ते! मैं SnipAudio के बारे में आपके सवालों के जवाब दे सकता हूँ — गाना कट करना, जोड़ना, बदलना या रिंगटोन बनाना। कुछ भी पूछें।"
-      : "Hi! I can help you use SnipAudio — ask me how to cut, join, convert or edit audio, or which tool fits your job.",
+      ? "नमस्ते! मैं MP3 Cut Karo के बारे में आपके सवालों के जवाब दे सकता हूँ — गाना कट करना, जोड़ना, बदलना या रिंगटोन बनाना। कुछ भी पूछें।"
+      : "Hi! I can help you use MP3 Cut Karo — ask me how to cut, join, convert or edit audio, or which tool fits your job.",
     links: [],
     suggestions: starterQuestions(path),
     matched: true,
@@ -484,7 +484,7 @@ export const welcome = (path?: string): AssistantReply => {
 };
 
 const capabilities = (): AssistantReply => ({
-  text: `SnipAudio has ${mainTools.length} free tools, and every one runs in your browser. There are also one-step converters for M4A, WAV, FLAC, Opus and MP4 to MP3.`,
+  text: `MP3 Cut Karo has ${mainTools.length} free tools, and every one runs in your browser. There are also one-step converters for M4A, WAV, FLAC, Opus and MP4 to MP3.`,
   links: [...mainTools, ...conversionTools].map((tool) => ({ href: tool.path, label: tool.name })),
   suggestions: ["Are my files uploaded anywhere?", "Which file formats can I use?"],
   matched: true,
@@ -493,7 +493,7 @@ const capabilities = (): AssistantReply => ({
 const fallback = (message: string): AssistantReply => ({
   text: asksInHindi(message)
     ? "माफ़ कीजिए, मुझे इसका जवाब नहीं मिला। मैं गाना कट करने, जोड़ने, कन्वर्ट करने और रिंगटोन बनाने के बारे में बता सकता हूँ — नीचे दिया कोई सवाल चुनें।"
-    : "Sorry, I couldn't find that in SnipAudio's help. I can answer questions about cutting, joining, converting and editing audio — try one of these, or browse all the tools.",
+    : "Sorry, I couldn't find that in MP3 Cut Karo's help. I can answer questions about cutting, joining, converting and editing audio — try one of these, or browse all the tools.",
   links: [{ href: "/tools", label: "See all tools" }],
   suggestions: DEFAULT_STARTERS,
   matched: false,
@@ -502,7 +502,7 @@ const fallback = (message: string): AssistantReply => ({
 const GREETING = /^(hi+|hello|hey+|hiya|yo|namaste|namaskar|नमस्ते|नमस्कार|good (morning|afternoon|evening))\b[\s!.]*$/i;
 const THANKS = /^(thanks?|thank you|thx|ty|cheers|great|cool|ok(ay)?|nice|awesome|shukriya|dhanyavaad|dhanyavad|धन्यवाद|शुक्रिया)\b.{0,20}$/i;
 const CAPABILITIES =
-  /(what (else )?can (you|it|snipaudio|this) do|what (tools|features)|list (of )?(all )?(the )?(tools|features)|all (the )?(tools|features)|^help\??$|^features\??$)/i;
+  /(what (else )?can (you|it|snipaudio|mp3 ?cut ?karo|this) do|what (tools|features)|list (of )?(all )?(the )?(tools|features)|all (the )?(tools|features)|^help\??$|^features\??$)/i;
 
 /** Answers one message. Pure and synchronous: the chat UI calls it directly. */
 export const answer = (message: string, context: AssistantContext = {}): AssistantReply => {
@@ -512,7 +512,7 @@ export const answer = (message: string, context: AssistantContext = {}): Assista
   if (GREETING.test(trimmed)) return welcome(context.path);
   if (THANKS.test(trimmed)) {
     return {
-      text: asksInHindi(trimmed) ? "आपका स्वागत है! कुछ और पूछना हो तो बताइए।" : "You're welcome! Ask me anything else about SnipAudio.",
+      text: asksInHindi(trimmed) ? "आपका स्वागत है! कुछ और पूछना हो तो बताइए।" : "You're welcome! Ask me anything else about MP3 Cut Karo.",
       links: [],
       suggestions: [],
       topic: context.topic,

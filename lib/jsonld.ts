@@ -34,7 +34,8 @@ export const websiteNode = (): JsonLdNode => ({
   "@id": ids.website,
   url: absoluteUrl("/"),
   name: siteConfig.name,
-  alternateName: "SnipAudio MP3 Cutter",
+  // The former name, so search engines and AI answers connect old mentions to this site
+  alternateName: ["MP3CutKaro", "SnipAudio"],
   description: siteConfig.description,
   inLanguage: siteConfig.language,
   publisher: { "@id": ids.organization },
@@ -112,7 +113,7 @@ export const webPageNode = ({
 });
 
 const appName = (tool: Tool): string =>
-  tool.path === "/" ? `${siteConfig.name} MP3 Cutter` : `${siteConfig.name} ${tool.name}`;
+  tool.path === "/" ? siteConfig.name : `${siteConfig.name} ${tool.name}`;
 
 const languageOf = (tool: Tool): string => tool.language ?? siteConfig.language;
 

@@ -1,6 +1,6 @@
-# SnipAudio — SEO & AI-search growth plan
+# MP3 Cut Karo (formerly SnipAudio) — SEO & AI-search growth plan
 
-_Prepared 2026-12-10 for snipaudio.vercel.app. Solo developer, ~zero budget, India first (English + Hindi), then global._
+_Prepared 2026-12-10 for snipaudio.vercel.app. **Update 2026-12-10:** snipaudio.com was already registered by someone else, so the site was renamed **MP3 Cut Karo**, for **mp3cutkaro.com** (.com, .in and .app were all unregistered on 2026-12-10). The structured data keeps "SnipAudio" as an alternate name. Solo developer, ~zero budget, India first (English + Hindi), then global._
 
 ## Read this first: what is verified and what is not
 
@@ -134,7 +134,7 @@ mp3cutter.com didn't resolve (DNS), and media.io's page returned 404.
 
 - **[V]** Vercel recommends choosing the custom domain as the preferred URL, to avoid duplicate-content issues between vercel.app and custom domains [^vercel-dup].
 - **[E — community reports, not Google statements]** Developers report that a vercel.app subdomain starts with no authority [^devto-vercel]. AdSense and other ad networks reportedly reject vercel.app sites [^adsense]. Google has published no statement that vercel.app is penalised, so the real cost is **brand trust, link equity you don't own, and monetisation.**
-- **Recommendation:** buy one short brandable domain now. snipaudio.com if available, else .app or .in (check availability yourself). Keep it forever.
+- **Recommendation:** buy **mp3cutkaro.com** now (and ideally mp3cutkaro.in to protect the name in India). snipaudio.com is taken. Keep it forever.
 
 ### Safe migration plan (Next.js on Vercel)
 1. Buy the domain and add it in Vercel → Domains. Make it the **primary** domain, and set vercel.app to redirect to it (Vercel issues a permanent 308; Google treats 308 like 301 [E]). Redirects must be **path-preserving**: `/ringtone-maker` → `https://newdomain/ringtone-maker`.
@@ -184,7 +184,7 @@ Google's scaled-content-abuse policy targets many pages made mainly to manipulat
 
 | # | Target | Type | Action |
 |---|---|---|---|
-| 1 | AlternativeTo — SnipAudio [V][^alt-snip] | Directory | Claim, add screenshots, mark as alternative to mp3cut/Audio Trimmer/Clideo |
+| 1 | AlternativeTo — SnipAudio [V][^alt-snip] | Directory | Claim it, ask AlternativeTo to rename it to MP3 Cut Karo with the new URL, add screenshots, mark as alternative to mp3cut/Audio Trimmer/Clideo |
 | 2 | AlternativeTo "browser-based" feature list [V][^alt-browser] | Directory | Ensure the feature tag is set |
 | 3 | Product Hunt | Launch | Launch on a Tuesday–Thursday; lead with privacy and the Hindi page |
 | 4 | Hacker News — Show HN | Launch | Lead with the technical story (WebCodecs M4R muxer, no server) |

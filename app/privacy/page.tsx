@@ -3,7 +3,7 @@ import { contentPageJsonLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/site";
 
 const description =
-  "SnipAudio processes all audio locally in your browser. Learn what data, if any, we collect and which third parties are involved.";
+  "MP3 Cut Karo processes all audio locally in your browser. Learn what data, if any, we collect and which third parties are involved.";
 
 export const metadata = pageMetadata({
   title: "Privacy Policy",
@@ -17,7 +17,7 @@ const PrivacyPage = () => {
       <JsonLd data={contentPageJsonLd({ path: "/privacy", name: "Privacy Policy", description })} />
       <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white">Privacy Policy</h1>
       <p>
-        SnipAudio is designed to be private by default. Audio files you select
+        MP3 Cut Karo is designed to be private by default. Audio files you select
         are decoded and processed entirely within your browser using the Web
         Audio API — they are never uploaded to, or stored on, any server we
         control.

@@ -4,7 +4,7 @@ export const metadata = {
   ...pageMetadata({
     title: "How We Earn Money",
     description:
-      "A transparent look at how SnipAudio funds free, private audio tools through ads, donations and sponsorships.",
+      "A transparent look at how MP3 Cut Karo funds free, private audio tools through ads, donations and sponsorships.",
     path: "/monetization",
     image: "/opengraph-image",
   }),
@@ -55,7 +55,7 @@ const MonetizationPage = () => {
     <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-14 leading-relaxed sm:px-6">
       <div>
         <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-          How SnipAudio earns money
+          How MP3 Cut Karo earns money
         </h1>
         <p className="mt-3 text-zinc-600 dark:text-zinc-300">
           Running servers, bandwidth, and development time isn&apos;t free — even
@@ -93,7 +93,7 @@ const MonetizationPage = () => {
           href="#donate"
           className="btn-primary mt-5 px-6 py-3"
         >
-          ☕ Support SnipAudio
+          ☕ Support MP3 Cut Karo
         </a>
       </div>
     </div>
