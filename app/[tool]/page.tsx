@@ -18,6 +18,7 @@ export const generateMetadata = async ({ params }: PageProps<"/[tool]">) => {
     description: tool.description,
     path: tool.path,
     keywords: tool.keywords,
+    languages: tool.languages,
   });
 };
 
@@ -27,7 +28,7 @@ const ToolPage = async ({ params }: PageProps<"/[tool]">) => {
 
   return (
     <ToolPageShell tool={tool}>
-      <AudioProcessor effect={tool.effect} />
+      <AudioProcessor effect={tool.effect} dropLabel={tool.dropLabel} />
     </ToolPageShell>
   );
 };

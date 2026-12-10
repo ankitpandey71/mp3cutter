@@ -2,6 +2,8 @@
  * One-tap clip lengths for the places people actually publish audio.
  * Durations are the platform's hard ceiling for the common upload path, so a
  * clip cut here never gets rejected or silently truncated on the other side.
+ * The ringtone is a second short of the iPhone's 30: it takes only files
+ * under 30 seconds, and an MP3 comes out a few hundredths longer than its clip.
  */
 export interface ClipPreset {
   id: string;
@@ -18,7 +20,7 @@ export const clipPresets: ClipPreset[] = [
   { id: "reels-90", label: "Reels 90s", seconds: 90, hint: "Maximum Instagram Reels length" },
   { id: "shorts-60", label: "Shorts 60s", seconds: 60, hint: "Maximum YouTube Shorts length" },
   { id: "status-30", label: "Status 30s", seconds: 30, hint: "WhatsApp / Instagram Story audio" },
-  { id: "ringtone-30", label: "Ringtone 30s", seconds: 30, hint: "Fits iPhone and Android ringtones" },
+  { id: "ringtone-29", label: "Ringtone 29s", seconds: 29, hint: "Just under the iPhone's 30-second ringtone limit; fits Android too" },
 ];
 
 export interface Range {

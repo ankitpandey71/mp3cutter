@@ -21,6 +21,8 @@ interface AudioProcessorProps {
   /** Skip the dropzone and start with this file (used by the voice recorder) */
   initialFile?: File;
   onReset?: () => void;
+  /** Dropzone heading for single-format pages, e.g. "Drop your M4A file here" */
+  dropLabel?: string;
 }
 
 interface LoadedAudio {
@@ -39,7 +41,7 @@ interface ProcessedResult {
 
 const settingsKey = (settings: EffectSettings): string => JSON.stringify(settings);
 
-const AudioProcessor = ({ effect, initialFile, onReset }: AudioProcessorProps) => {
+const AudioProcessor = ({ effect, initialFile, onReset, dropLabel }: AudioProcessorProps) => {
   const config = effectConfigs[effect];
   const [audio, setAudio] = useState<LoadedAudio | null>(null);
   const [settings, setSettings] = useState<EffectSettings>(() => defaultSettings(config));
@@ -232,6 +234,7 @@ const AudioProcessor = ({ effect, initialFile, onReset }: AudioProcessorProps) =
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <FileDropzone
           kind={config.kind}
+          label={dropLabel}
           onFilesSelected={(files) => void handleFile(files[0])}
           isLoading={isDecoding}
           loadingLabel={decodingName ? `Opening ${decodingName}…` : undefined}

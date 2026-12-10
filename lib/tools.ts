@@ -21,11 +21,29 @@ export interface ToolFeature {
   icon: string;
 }
 
+/**
+ * Where a page is listed. "tool" pages fill the tool grids; "conversion" pages
+ * are one-format landing pages (M4A to MP3…) shown as links instead, so they
+ * don't crowd the grids; "translation" pages are the same tool in another
+ * language, reached through the language links and hreflang.
+ */
+export type ToolGroup = "tool" | "conversion" | "translation";
+
 export interface Tool {
   /** Route path, "/" for the home cutter */
   path: string;
   /** Set for tools served by the shared AudioProcessor via app/[tool] */
   effect?: EffectId;
+  /** Defaults to "tool" */
+  group?: ToolGroup;
+  /** Path of the tool this page specialises, shown as the parent in its breadcrumb */
+  parent?: string;
+  /** BCP 47 language of the page copy; defaults to the site language */
+  language?: string;
+  /** This page in other languages, by BCP 47 code (including its own) — becomes hreflang */
+  languages?: Record<string, string>;
+  /** Dropzone heading, e.g. "Drop your M4A file here" */
+  dropLabel?: string;
   name: string;
   /** One-liner for tool cards and nav */
   tagline: string;
@@ -117,6 +135,7 @@ export const mp3Cutter: Tool = {
   description: siteConfig.description,
   keywords: siteConfig.keywords,
   aliases: ["Audio Cutter", "MP3 Trimmer", "Audio Trimmer", "Song Cutter", "Music Cutter"],
+  languages: { en: "/", hi: "/hi" },
   badge: "Runs 100% in your browser",
   kicker: "Free Online MP3 & Audio Cutter",
   heading: { before: "Cut audio with", highlight: "studio precision" },
@@ -183,52 +202,57 @@ export const mp3Cutter: Tool = {
 export const ringtoneMaker: Tool = {
   path: "/ringtone-maker",
   name: "Ringtone Maker",
-  tagline: "Turn any song into a 30-second ringtone with fades.",
-  metaTitle: "Ringtone Maker Online Free — Song to Ringtone Cutter",
+  tagline: "Turn any song into a ringtone for iPhone or Android.",
+  metaTitle: "Ringtone Maker Online Free — MP3 & M4R for iPhone",
   description:
-    "Make a ringtone from any song or video in seconds. Pick the best 30 seconds, add fades and download an MP3 for Android or iPhone — free, no app, no upload.",
+    "Make a ringtone from any song or video: pick the best part, add fades, and download an MP3 for Android or an M4R for iPhone. Free, no app, no upload.",
   keywords: [
     "ringtone maker",
     "ringtone maker online free",
     "ringtone cutter",
-    "ringtone cutter online",
     "song to ringtone",
     "song to ringtone converter",
     "make ringtone from song",
     "make ringtone from video",
-    "cut song for ringtone",
     "ringtone maker for iphone",
+    "iphone ringtone maker online m4r",
+    "m4r ringtone maker",
+    "iphone ringtone without garageband",
     "ringtone maker android",
-    "mp3 cutter for ringtone",
+    "cut song for ringtone",
   ],
   aliases: ["Ringtone Cutter", "Song to Ringtone Converter"],
   badge: "Ringtone-ready in 30 seconds",
   kicker: "Free Ringtone Maker & Cutter",
   heading: { before: "Make a ringtone from", highlight: "any song" },
   intro:
-    "We pre-select a 30-second clip with smooth fades — just slide it to your favourite part and download. Works with songs and videos, on Android and iPhone. Free, private, no app needed.",
+    "We pre-select a 29-second clip — just under the iPhone's limit — with smooth fades: slide it to your favourite part and download. Works with songs and videos, on Android and iPhone. Free, private, no app needed.",
   icon: icons.bell,
   features: [
     {
       title: "Perfect length, preset",
-      body: "Starts with a 30-second selection — the most an iPhone ringtone made in GarageBand can be — with gentle fades applied.",
+      body: "Starts with a 29-second selection, just under the iPhone's 30-second limit, with gentle fades applied. Stretch it to 40 seconds for Android.",
       icon: icons.bell,
     },
+    {
+      title: "MP3 or M4R",
+      body: "MP3 for Android and for iPhones on iOS 26 or later; M4R, Apple's ringtone format, for adding from a computer.",
+      icon: icons.phone,
+    },
     privacyFeature,
-    freeFeature,
   ],
   stepsTitle: "How to make a ringtone from a song",
   steps: [
     { title: "Drop your song", body: "Any MP3, M4A, WAV or other audio file — or a video." },
-    { title: "Slide the clip", body: "Drag the 30-second window to the best part." },
+    { title: "Slide the clip", body: "Drag the 29-second window to the best part." },
     { title: "Fine-tune fades", body: "Preview and adjust the fade in and out." },
-    { title: "Download", body: "Save as MP3 and set it as your ringtone." },
+    { title: "Download", body: "MP3 for Android or iPhone, or M4R to add from a computer." },
   ],
   faqs: [
     {
       question: "How long should a ringtone be?",
       answer:
-        "Around 20–30 seconds works best. Android accepts any length, but GarageBand on iPhone shortens ringtones to 30 seconds — so the clip starts at 30 seconds here, and can be stretched to 40 for Android.",
+        "Around 20–30 seconds works best. Android accepts any length. An iPhone takes a ringtone from the Files app or GarageBand only if it's under 30 seconds, and one synced from a computer up to 40. The clip starts at 29 seconds here and can be stretched to 40.",
     },
     {
       question: "How do I set a custom ringtone on Android or Samsung?",
@@ -236,9 +260,14 @@ export const ringtoneMaker: Tool = {
         "Download the MP3, then open Settings → Sound (on Samsung, Sounds and vibration) → Ringtone and choose the file from your Downloads folder. Some phones list it under “Add ringtone”, “My sounds” or a + button.",
     },
     {
-      question: "How do I make a ringtone for iPhone?",
+      question: "How do I make an iPhone ringtone without GarageBand?",
       answer:
-        "Make and download the clip here, then open Apple's free GarageBand app on your iPhone, import the clip into a project and tap Share → Ringtone. Keep it to 30 seconds or less, or GarageBand will shorten it for you.",
+        "On iOS 26 or later you can do it all on the iPhone: make the ringtone here in Safari and download the MP3, then open it in the Files app, tap Share and choose Use as Ringtone. It has to be under 30 seconds, which is why the clip starts at 29. On older versions, add an M4R from a computer or import the MP3 into GarageBand.",
+    },
+    {
+      question: "How do I add an M4R ringtone from a computer?",
+      answer:
+        "Choose M4R, download it and connect your iPhone, then drag the .m4r file onto the iPhone in Finder on a Mac or in iTunes on Windows; it appears under Settings → Sounds & Haptics → Ringtone. Recent macOS versions don't always accept the drag, so on iOS 26 or later the Files method is easier. Creating M4R files needs Chrome or Edge on Windows or Mac, or Safari 26 or later.",
     },
     {
       question: "Can I make a ringtone from a video?",
@@ -339,24 +368,25 @@ export const audioConverter: Tool = {
   effect: "convert",
   name: "Audio Converter",
   tagline: "Convert WAV, M4A, OGG, FLAC and more to MP3 or WAV.",
-  metaTitle: "Audio Converter — M4A to MP3, WAV to MP3 Online Free",
+  // The exact format pairs ("m4a to mp3"…) belong to their own pages below, so
+  // this page targets the general searches instead of competing with them
+  metaTitle: "Audio Converter — Convert Audio to MP3 Online Free",
   description:
-    "Convert M4A, WAV, FLAC, OGG, AAC and Opus voice notes to MP3 or WAV online. Choose up to 320 kbps — free and instant, with no upload and no sign-up.",
+    "Convert audio to MP3 or WAV online — M4A, WAV, FLAC, OGG, AAC, Opus and more. Choose up to 320 kbps; free, instant, no upload and no sign-up.",
   keywords: [
     "audio converter",
     "convert audio to mp3",
     "audio to mp3 converter",
-    "m4a to mp3",
-    "wav to mp3",
-    "flac to mp3",
-    "opus to mp3",
-    "ogg to mp3",
+    "audio converter online free",
+    "mp3 converter",
+    "convert audio to mp3 online free",
+    "audio converter to wav",
+    "audio file converter",
+    "convert audio to mp3 320kbps",
     "aac to mp3",
     "mp3 to wav",
-    "wav to mp3 320kbps",
-    "convert audio to mp3 online free",
   ],
-  aliases: ["MP3 Converter", "M4A to MP3 Converter", "WAV to MP3 Converter", "FLAC to MP3 Converter", "Opus to MP3 Converter"],
+  aliases: ["MP3 Converter", "Audio File Converter", "Audio to WAV Converter"],
   badge: "Convert in seconds, no upload",
   kicker: "Free Audio to MP3 Converter",
   heading: { before: "Convert any audio to", highlight: "MP3 or WAV" },
@@ -373,9 +403,9 @@ export const audioConverter: Tool = {
   ],
   faqs: [
     {
-      question: "How do I convert M4A to MP3?",
+      question: "Are there converters for specific formats?",
       answer:
-        "Drop the .m4a file here, leave the format on MP3, pick a bitrate and click Convert & Download. iPhone voice memos and iTunes Store purchases convert fine; songs downloaded from Apple Music are copy-protected and can't be opened.",
+        "Yes — M4A to MP3, WAV to MP3, FLAC to MP3, Opus to MP3 and MP4 to MP3 each have their own page with tips for that format. They all use this same converter, so the results are identical.",
     },
     {
       question: "Can I convert WhatsApp voice notes (Opus) to MP3?",
@@ -402,23 +432,23 @@ export const videoToMp3: Tool = {
   effect: "video-to-mp3",
   name: "Video to MP3",
   tagline: "Extract the audio track from MP4, MOV or WEBM videos.",
-  metaTitle: "Video to MP3 — MP4 to MP3 & Extract Audio from Video",
+  // "mp4 to mp3" has its own page below; this one targets the general video searches
+  metaTitle: "Video to MP3 Converter — Extract Audio from Video",
   description:
-    "Convert MP4 to MP3 and extract audio from MOV, WEBM or MKV videos on PC, Mac, iPhone or Android. Save MP3 up to 320 kbps or WAV — free, nothing uploaded.",
+    "Extract audio from any video and save it as MP3 or WAV — MP4, MOV, WEBM, MKV or M4V, on PC, Mac, iPhone or Android. Free, and the video stays on your device.",
   keywords: [
     "video to mp3",
-    "mp4 to mp3",
-    "mp4 to mp3 converter",
     "video to mp3 converter",
     "extract audio from video",
     "extract audio from video online free",
     "video to audio converter",
-    "extract audio from mp4",
+    "convert video to audio",
+    "video to mp3 converter online free",
     "mov to mp3",
     "webm to mp3",
     "mkv to mp3",
   ],
-  aliases: ["MP4 to MP3 Converter", "Video to Audio Converter", "Audio Extractor"],
+  aliases: ["Video to Audio Converter", "Audio Extractor", "MOV to MP3 Converter"],
   badge: "Your video never leaves your device",
   kicker: "Video to MP3 Converter",
   heading: { before: "Pull the audio out of", highlight: "any video" },
@@ -1085,6 +1115,477 @@ export const autoEnhance: Tool = {
   ],
 };
 
+/*
+ * One-format landing pages. Each exact pair ("m4a to mp3", "wav to mp3"…) is
+ * its own large family of searches, and a page about that one conversion
+ * answers it better than the general converter can. They run the same
+ * converter, so each page earns its place with advice specific to its format.
+ */
+
+export const m4aToMp3: Tool = {
+  path: "/m4a-to-mp3",
+  effect: "convert",
+  group: "conversion",
+  parent: "/audio-converter",
+  name: "M4A to MP3",
+  tagline: "Convert iPhone voice memos and M4A songs to MP3.",
+  metaTitle: "M4A to MP3 Converter — Online, Free, No Upload",
+  description:
+    "Convert M4A to MP3 online in seconds — iPhone voice memos, AAC songs and audiobooks. Choose up to 320 kbps; free, private, with no upload and no sign-up.",
+  keywords: [
+    "m4a to mp3",
+    "m4a to mp3 converter",
+    "convert m4a to mp3",
+    "m4a to mp3 converter online free",
+    "m4a to mp3 online",
+    "iphone voice memo to mp3",
+    "convert voice memo to mp3",
+    "m4a to mp3 320kbps",
+    "m4b to mp3",
+    "aac to mp3",
+  ],
+  aliases: ["M4A to MP3 Converter", "Voice Memo to MP3 Converter", "M4B to MP3 Converter"],
+  badge: "M4A in, MP3 out — no upload",
+  kicker: "Free M4A to MP3 Converter",
+  dropLabel: "Drop your M4A file here",
+  heading: { before: "Convert M4A to MP3", highlight: "in seconds" },
+  intro:
+    "M4A is the AAC format Apple uses for iPhone voice memos, iTunes songs and audiobooks. Drop one in and get an MP3 that plays on every phone, car stereo and editing app — converted on your device, never uploaded.",
+  icon: icons.convert,
+  features: [
+    {
+      title: "Voice memos, songs, audiobooks",
+      body: "iPhone voice memos, iTunes Store purchases, AAC exports and M4B audiobooks all convert, as long as they aren't copy-protected.",
+      icon: icons.phone,
+    },
+    privacyFeature,
+    qualityFeature,
+  ],
+  stepsTitle: "How to convert M4A to MP3",
+  steps: [
+    { title: "Drop your M4A", body: "A voice memo, song or audiobook (.m4a, .m4b or .aac)." },
+    { title: "Keep MP3 selected", body: "Or choose WAV for a lossless copy." },
+    { title: "Choose quality", body: "192 kbps for music; 128 kbps is plenty for voice." },
+    { title: "Download", body: "Click Convert & Download — the MP3 saves instantly." },
+  ],
+  faqs: [
+    {
+      question: "Why convert M4A to MP3?",
+      answer:
+        "M4A plays on Apple devices and most modern apps, but some car stereos, older MP3 players, Windows tools and upload forms only accept MP3. Converting makes the file play everywhere.",
+    },
+    {
+      question: "How do I convert an iPhone voice memo to MP3?",
+      answer:
+        "In Voice Memos, tap the recording's ••• button, choose Share → Save to Files, then open this page in Safari, tap the drop area and pick the memo from Files. Download the MP3 when it's done.",
+    },
+    {
+      question: "What bitrate should I choose?",
+      answer:
+        "Match the original: most M4A songs are 256 kbps AAC, so a 256 or 320 kbps MP3 keeps them sounding the same. Voice memos are speech, so 128 kbps is plenty. A higher bitrate than the source can't add detail that isn't there.",
+    },
+    {
+      question: "Why won't my M4A file open?",
+      answer:
+        "Songs downloaded from Apple Music are copy-protected, so no converter can open them. M4A files encoded with Apple Lossless (ALAC) only open in Safari — try Safari, or export the file as AAC first.",
+    },
+    privacyFaq,
+  ],
+};
+
+export const wavToMp3: Tool = {
+  path: "/wav-to-mp3",
+  effect: "convert",
+  group: "conversion",
+  parent: "/audio-converter",
+  name: "WAV to MP3",
+  tagline: "Shrink big WAV recordings into MP3s up to 320 kbps.",
+  metaTitle: "WAV to MP3 Converter — Online, Free, No Upload",
+  description:
+    "Convert WAV to MP3 online and make the file up to 11× smaller. Choose 128–320 kbps; 24-bit and high-res WAVs work too — free, no upload, no sign-up.",
+  keywords: [
+    "wav to mp3",
+    "wav to mp3 converter",
+    "convert wav to mp3",
+    "wav to mp3 converter online free",
+    "wav to mp3 320kbps",
+    "wav to mp3 online",
+    "wav to mp3 high quality",
+    "compress wav file",
+    "reduce wav file size",
+    "wave to mp3",
+  ],
+  aliases: ["WAV to MP3 Converter", "WAV Compressor"],
+  badge: "Up to 11× smaller files",
+  kicker: "Free WAV to MP3 Converter",
+  dropLabel: "Drop your WAV file here",
+  heading: { before: "Convert WAV to MP3,", highlight: "keep the sound" },
+  intro:
+    "WAV files are uncompressed, so a three-minute song takes about 30 MB. As an MP3 it shrinks to a size you can email or upload, with no audible difference at 256–320 kbps. Everything happens in your browser.",
+  icon: icons.convert,
+  features: [
+    {
+      title: "Much smaller files",
+      body: "A CD-quality WAV runs at 1,411 kbps. As a 320 kbps MP3 it's about 4× smaller, and at 128 kbps about 11× smaller.",
+      icon: icons.convert,
+    },
+    {
+      title: "Any WAV",
+      body: "16-bit, 24-bit and 32-bit float, mono or stereo. High-res files are converted to MP3's highest rates, and surround mixes are folded down to stereo.",
+      icon: icons.sparkles,
+    },
+    privacyFeature,
+  ],
+  stepsTitle: "How to convert WAV to MP3",
+  steps: [
+    { title: "Drop your WAV", body: "Any .wav file — from a recorder, a DAW or a CD rip." },
+    { title: "Keep MP3 selected", body: "It's chosen by default." },
+    { title: "Pick a bitrate", body: "320 kbps for music, 128 kbps for speech." },
+    { title: "Download", body: "Click Convert & Download." },
+  ],
+  faqs: [
+    {
+      question: "Will converting WAV to MP3 lose quality?",
+      answer:
+        "MP3 removes detail you're unlikely to hear. At 320 kbps — the highest MP3 quality — very few listeners can tell it from the WAV; at 128 kbps, cymbals and reverb can sound slightly smeared. Keep the original WAV if you'll edit or master it later.",
+    },
+    {
+      question: "How much smaller will the MP3 be?",
+      answer:
+        "Compared with a CD-quality WAV, about 4× smaller at 320 kbps, 7× at 192 kbps and 11× at 128 kbps — so a 50 MB WAV becomes roughly 11 MB, 7 MB or 4.5 MB.",
+    },
+    {
+      question: "Can I convert 24-bit or 96 kHz WAV files?",
+      answer:
+        "Yes. They're converted to 44.1 or 48 kHz — the highest rates MP3 supports — and the 24-bit detail is kept right up to the final encode. Keep the WAV if you need the high-resolution original.",
+    },
+    {
+      question: "Can I convert MP3 back to WAV?",
+      answer:
+        "Yes — use the Audio Converter and choose WAV. It won't restore detail the MP3 already removed, but it gives you an uncompressed file for editors that need WAV.",
+    },
+    privacyFaq,
+  ],
+};
+
+export const flacToMp3: Tool = {
+  path: "/flac-to-mp3",
+  effect: "convert",
+  group: "conversion",
+  parent: "/audio-converter",
+  name: "FLAC to MP3",
+  tagline: "Convert lossless FLAC music to MP3 for any player.",
+  metaTitle: "FLAC to MP3 Converter — Online, Free, No Upload",
+  description:
+    "Convert FLAC to MP3 online at up to 320 kbps, so lossless music plays on every phone, car stereo and player. Hi-res FLAC works too — free, no upload.",
+  keywords: [
+    "flac to mp3",
+    "flac to mp3 converter",
+    "convert flac to mp3",
+    "flac to mp3 converter online free",
+    "flac to mp3 320kbps",
+    "flac to mp3 without losing quality",
+    "flac to mp3 online",
+    "flac to mp3 converter free no limit",
+    "hi-res flac to mp3",
+    "flac to wav",
+  ],
+  aliases: ["FLAC to MP3 Converter", "FLAC Converter"],
+  badge: "Lossless in, 320 kbps out",
+  kicker: "Free FLAC to MP3 Converter",
+  dropLabel: "Drop your FLAC file here",
+  heading: { before: "Turn FLAC into", highlight: "MP3 that plays anywhere" },
+  intro:
+    "FLAC keeps every bit of the original recording, but the files are large and many car stereos, phones and apps can't play them. Convert to a 320 kbps MP3 for everyday listening — no limits, no upload, processed in your browser.",
+  icon: icons.convert,
+  features: [
+    {
+      title: "No limits",
+      body: "Convert as many FLAC files as you like, as long as your device's memory can hold them — there's no daily cap and no size limit.",
+      icon: icons.bolt,
+    },
+    {
+      title: "Hi-res ready",
+      body: "24-bit and 96 kHz FLAC files open fine and are converted to MP3's 44.1 or 48 kHz.",
+      icon: icons.sparkles,
+    },
+    privacyFeature,
+  ],
+  stepsTitle: "How to convert FLAC to MP3",
+  steps: [
+    { title: "Drop your FLAC", body: "Any .flac track, including hi-res." },
+    { title: "Choose MP3", body: "Or WAV, for an uncompressed copy." },
+    { title: "Pick 320 kbps", body: "The closest MP3 gets to lossless." },
+    { title: "Download", body: "Click Convert & Download." },
+  ],
+  faqs: [
+    {
+      question: "Can I convert FLAC to MP3 without losing quality?",
+      answer:
+        "Not strictly: FLAC is lossless and MP3 isn't, so some detail is always removed. At 320 kbps the difference is inaudible to almost everyone, which is why it's the setting to use. Keep your FLAC files as the master copies.",
+    },
+    {
+      question: "Are song tags and album art copied?",
+      answer:
+        "No. The MP3 contains the audio only — the title, artist and cover art from the FLAC aren't carried over, so add them afterwards in your music app or a tag editor if you need them.",
+    },
+    {
+      question: "How much smaller is the MP3?",
+      answer:
+        "FLAC stores the full recording, typically 700–1,000 kbps for CD-quality music, against 320 kbps for the best MP3. Expect the MP3 to be about a third of the FLAC's size, or smaller at lower bitrates.",
+    },
+    {
+      question: "Which browsers can open FLAC files?",
+      answer: "All current versions of Chrome, Edge, Firefox and Safari decode FLAC, on computers and phones.",
+    },
+    privacyFaq,
+  ],
+};
+
+export const opusToMp3: Tool = {
+  path: "/opus-to-mp3",
+  effect: "convert",
+  group: "conversion",
+  parent: "/audio-converter",
+  name: "Opus to MP3",
+  tagline: "Convert WhatsApp and Telegram voice notes to MP3.",
+  metaTitle: "Opus to MP3 — Convert WhatsApp Voice Notes Free",
+  description:
+    "Convert Opus and OGG files to MP3 online — WhatsApp voice notes, Telegram voice messages and more — so they play anywhere. Free, private, no upload.",
+  keywords: [
+    "opus to mp3",
+    "opus to mp3 converter",
+    "convert opus to mp3",
+    "opus to mp3 converter online free",
+    "whatsapp voice note to mp3",
+    "whatsapp audio to mp3",
+    "convert whatsapp audio to mp3",
+    "telegram voice message to mp3",
+    "ogg to mp3",
+    "opus file converter",
+  ],
+  aliases: ["Opus to MP3 Converter", "WhatsApp Audio to MP3 Converter", "OGG to MP3 Converter"],
+  badge: "Voice notes, converted privately",
+  kicker: "Free Opus to MP3 Converter",
+  dropLabel: "Drop your Opus or OGG file here",
+  heading: { before: "Turn voice notes into", highlight: "MP3s that play anywhere" },
+  intro:
+    "WhatsApp and Telegram save voice messages as Opus audio (.opus or .ogg), which many players, car stereos and editors won't open. Convert them to MP3 here — the conversation stays private, because nothing is uploaded.",
+  icon: icons.convert,
+  features: [
+    {
+      title: "Made for voice notes",
+      body: "Voice messages are small, mono recordings; they become compact MP3s that keep every word clear.",
+      icon: icons.mic,
+    },
+    privacyFeature,
+    freeFeature,
+  ],
+  stepsTitle: "How to convert Opus to MP3",
+  steps: [
+    { title: "Save the voice note", body: "Share it from WhatsApp or Telegram to your files." },
+    { title: "Drop it here", body: ".opus, .ogg and .oga files all work." },
+    { title: "Choose quality", body: "128 kbps is plenty for speech." },
+    { title: "Download", body: "Click Convert & Download." },
+  ],
+  faqs: [
+    {
+      question: "How do I convert a WhatsApp voice note to MP3?",
+      answer:
+        "In WhatsApp, long-press the voice note and tap Share (on iPhone, choose Save to Files). On Android, voice notes are also kept in WhatsApp's “WhatsApp Voice Notes” media folder. Drop the .opus file here and download the MP3.",
+    },
+    {
+      question: "Which browsers can open Opus files?",
+      answer:
+        "Chrome, Edge and Firefox on every platform, and Safari 17 or later. On an older iPhone, update iOS; on an older Mac, use Chrome or Firefox.",
+    },
+    {
+      question: "What bitrate should I use for voice notes?",
+      answer:
+        "128 kbps is more than enough. Voice notes are recorded at low quality to begin with, so a higher bitrate only makes the file bigger without making speech any clearer.",
+    },
+    {
+      question: "Can I convert OGG Vorbis files too?",
+      answer: "Yes. .ogg and .oga files with Vorbis or Opus audio convert the same way, in browsers that can decode them.",
+    },
+    privacyFaq,
+  ],
+};
+
+export const mp4ToMp3: Tool = {
+  path: "/mp4-to-mp3",
+  effect: "video-to-mp3",
+  group: "conversion",
+  parent: "/video-to-mp3",
+  name: "MP4 to MP3",
+  tagline: "Convert MP4 videos to MP3 audio in seconds.",
+  metaTitle: "MP4 to MP3 Converter — Online, Free, No Upload",
+  description:
+    "Convert MP4 to MP3 online: pull the soundtrack out of any MP4 — screen recordings, lectures, phone videos — and save it at up to 320 kbps. Free, no upload.",
+  keywords: [
+    "mp4 to mp3",
+    "mp4 to mp3 converter",
+    "convert mp4 to mp3",
+    "mp4 to mp3 converter online free",
+    "mp4 to mp3 online",
+    "extract audio from mp4",
+    "mp4 to mp3 320kbps",
+    "mp4 to audio",
+    "m4v to mp3",
+    "mp4 to mp3 converter for pc",
+  ],
+  aliases: ["MP4 to MP3 Converter", "MP4 Audio Extractor"],
+  badge: "Your video never leaves your device",
+  kicker: "Free MP4 to MP3 Converter",
+  dropLabel: "Drop your MP4 video here",
+  heading: { before: "Convert MP4 to MP3,", highlight: "right in your browser" },
+  intro:
+    "Drop an MP4 and get just its audio as an MP3 — a lecture to listen to on the go, a song from your own phone video, or the voice track of a screen recording. The video is read on your device and never uploaded.",
+  icon: icons.video,
+  features: [
+    {
+      title: "No upload, no waiting",
+      body: "Big videos don't crawl up to a server first — the soundtrack is pulled out locally, as fast as your device can decode it.",
+      icon: icons.video,
+    },
+    {
+      title: "Same audio quality",
+      body: "MP4 soundtracks are usually AAC at 128–256 kbps. Save at 256 or 320 kbps MP3 to keep that quality, or as lossless WAV.",
+      icon: icons.sparkles,
+    },
+    {
+      title: "Works on phones",
+      body: "Pick a video straight from your iPhone or Android gallery in Safari or Chrome.",
+      icon: icons.phone,
+    },
+  ],
+  stepsTitle: "How to convert MP4 to MP3",
+  steps: [
+    { title: "Drop your MP4", body: "Or an M4V, MOV or WEBM video." },
+    { title: "Wait a moment", body: "The soundtrack is decoded on your device." },
+    { title: "Pick quality", body: "MP3 up to 320 kbps, or WAV." },
+    { title: "Download", body: "Click Extract & Download." },
+  ],
+  faqs: [
+    {
+      question: "How do I convert MP4 to MP3 on my phone?",
+      answer:
+        "Open this page in Safari (iPhone) or Chrome (Android), tap the drop area and choose the video from your Photos, Gallery or Files. The MP3 saves to your Downloads.",
+    },
+    {
+      question: "Is there a size limit for MP4 files?",
+      answer:
+        "Nothing is uploaded, so there's no upload limit — but the whole video is read into your device's memory. Videos of a few hundred MB work on most computers; very large files may fail on phones.",
+    },
+    {
+      question: "Can I convert only part of the video?",
+      answer: "Yes — drop the MP4 into the MP3 Cutter instead, select the part you want and download just that part as an MP3.",
+    },
+    {
+      question: "Why won't my MP4 convert?",
+      answer:
+        "A video with no soundtrack — some screen recordings and muted clips — has nothing to extract. Otherwise its audio codec may not be supported by your browser; MP4s with AAC audio, the usual kind, work everywhere.",
+    },
+    privacyFaq,
+  ],
+};
+
+/*
+ * The cutter in Hindi. Indian searches are mostly Hinglish in Latin script
+ * ("song cut kaise kare", "gana cut karne wala app") with some Devanagari, so
+ * the title and description carry both. The editor itself stays in English.
+ */
+export const hindiCutter: Tool = {
+  path: "/hi",
+  group: "translation",
+  language: "hi",
+  languages: { en: "/", hi: "/hi" },
+  name: "MP3 Cutter in Hindi",
+  tagline: "Song cut kaise kare? Cut any song free, right in your browser.",
+  metaTitle: "Song Cut Kaise Kare — गाना कट करने वाला फ्री टूल",
+  description:
+    "Gana cut karne wala app nahi chahiye: गाने या MP3 का कोई भी हिस्सा फ्री में कट करें, बीच से हटाएं या रिंगटोन बनाएं। आपकी फ़ाइल कहीं अपलोड नहीं होती।",
+  keywords: [
+    "song cut kaise kare",
+    "gana cut karne wala",
+    "gana cut karne wala app",
+    "mp3 song cut kaise kare",
+    "song ko bich se cut kaise kare",
+    "audio cut kaise kare",
+    "ringtone kaise banaye",
+    "गाना कट करने वाला ऐप",
+    "mp3 cutter hindi",
+    "online song cutter",
+  ],
+  aliases: ["गाना कट करने वाला टूल", "Song Cutter", "MP3 Cutter Hindi"],
+  badge: "100% आपके ब्राउज़र में",
+  kicker: "गाना कट करने वाला फ्री टूल",
+  heading: { before: "कोई भी गाना", highlight: "सेकंडों में कट करें" },
+  intro:
+    "गाने का पसंदीदा हिस्सा रखें, बीच का हिस्सा हटाएं या वीडियो से ऑडियो काटें। बिल्कुल फ्री — कोई ऐप नहीं, कोई साइन-अप नहीं, और आपकी फ़ाइल कहीं अपलोड नहीं होती।",
+  icon: icons.scissors,
+  features: [
+    {
+      title: "पूरी तरह प्राइवेट",
+      body: "कटिंग और डाउनलोड, सब कुछ आपके ब्राउज़र में ही होता है। आपकी फ़ाइल किसी सर्वर पर नहीं जाती।",
+      icon: icons.lock,
+    },
+    {
+      title: "रखें या बीच से हटाएं",
+      body: "चुना हुआ हिस्सा डाउनलोड करें, या उसे गाने के बीच से हटाकर बाकी गाना जोड़ दें। MP3 (320 kbps तक) या WAV में।",
+      icon: icons.sparkles,
+    },
+    {
+      title: "फ्री और तुरंत",
+      body: "कोई साइन-अप नहीं, कोई वॉटरमार्क नहीं। फ़ाइल डालें और काम शुरू करें।",
+      icon: icons.bolt,
+    },
+  ],
+  stepsTitle: "Song cut kaise kare: 4 आसान स्टेप",
+  steps: [
+    { title: "फ़ाइल चुनें", body: "MP3, WAV, M4A या कोई वीडियो — फ़ोन या कंप्यूटर से।" },
+    { title: "हिस्सा चुनें", body: "हैंडल खींचें, सही समय टाइप करें या TikTok 15s जैसा प्रीसेट चुनें।" },
+    { title: "रखें या हटाएं", body: "चुना हुआ हिस्सा रखें, या “Cut it out” से उसे गाने के बीच से हटा दें।" },
+    { title: "डाउनलोड करें", body: "एक क्लिक में MP3 या WAV में सेव करें।" },
+  ],
+  faqs: [
+    {
+      question: "Song cut kaise kare?",
+      answer:
+        "ऊपर दिए बॉक्स में गाने की फ़ाइल डालें, हैंडल खींचकर वह हिस्सा चुनें जो आपको चाहिए और “Cut & Download” दबाएं। कटा हुआ गाना तुरंत MP3 में डाउनलोड हो जाता है।",
+    },
+    {
+      question: "गाने को बीच से कैसे काटें?",
+      answer:
+        "जो हिस्सा हटाना है उसे चुनें, फिर “Cut it out” पर टैप करें और डाउनलोड करें। वह हिस्सा हट जाता है और बाकी गाना बिना किसी झटके के आपस में जुड़ जाता है। “Preview the cut” से पहले सुनकर देख भी सकते हैं।",
+    },
+    {
+      question: "क्या गाना कट करने के लिए कोई ऐप डाउनलोड करना होगा?",
+      answer:
+        "नहीं। SnipAudio सीधे Chrome या Safari में चलता है — Android, iPhone, Windows और Mac, सब पर। कोई ऐप इंस्टॉल नहीं करना पड़ता।",
+    },
+    {
+      question: "Ringtone kaise banaye?",
+      answer:
+        "हमारे Ringtone Maker में गाना डालें — लगभग 30 सेकंड का हिस्सा फ़ेड के साथ पहले से चुना रहता है। उसे अपने पसंदीदा हिस्से पर खिसकाएं और MP3 डाउनलोड करें। Android पर Settings → Sound → Ringtone में फ़ाइल चुनें; iPhone (iOS 26 या नया) पर फ़ाइल को Files ऐप में खोलकर Share → Use as Ringtone दबाएं।",
+    },
+    {
+      question: "क्या गाने की क्वालिटी खराब होगी?",
+      answer:
+        "सेव करते समय गाना दोबारा एनकोड होता है, इसलिए 320 kbps चुनें — यह MP3 की सबसे अच्छी क्वालिटी है — या बिना किसी नुकसान के WAV चुनें। ज़्यादातर लोगों को 192 kbps और ओरिजिनल में कोई फ़र्क सुनाई नहीं देता।",
+    },
+    {
+      question: "क्या यह मोबाइल पर काम करता है?",
+      answer:
+        "हाँ। Android फ़ोन पर Chrome में और iPhone पर Safari में यह पेज खोलें, फ़ाइल चुनें, “Start at playhead” और “End at playhead” बटन से सही जगह पर कट करें और डाउनलोड करें।",
+    },
+    {
+      question: "क्या मेरी फ़ाइल अपलोड होती है?",
+      answer: "नहीं। आपकी फ़ाइल आपके डिवाइस पर ब्राउज़र के अंदर ही प्रोसेस होती है और कभी किसी सर्वर पर नहीं भेजी जाती।",
+    },
+  ],
+};
+
 export const tools: Tool[] = [
   mp3Cutter,
   autoEnhance,
@@ -1100,7 +1601,23 @@ export const tools: Tool[] = [
   fadeTool,
   reverseAudio,
   voiceRecorder,
+  m4aToMp3,
+  wavToMp3,
+  flacToMp3,
+  opusToMp3,
+  mp4ToMp3,
+  hindiCutter,
 ];
+
+export const groupOf = (tool: Tool): ToolGroup => tool.group ?? "tool";
+
+/** The tools shown in grids, menus and "more tools" lists */
+export const mainTools = tools.filter((tool) => groupOf(tool) === "tool");
+
+/** One-format landing pages, linked as "Popular conversions" */
+export const conversionTools = tools.filter((tool) => groupOf(tool) === "conversion");
 
 export const getToolBySlug = (slug: string): Tool | undefined =>
   tools.find((tool) => tool.path === `/${slug}`);
+
+export const getToolByPath = (path: string): Tool | undefined => tools.find((tool) => tool.path === path);

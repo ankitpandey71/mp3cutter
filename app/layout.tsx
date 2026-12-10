@@ -4,7 +4,8 @@ import Script from "next/script";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import DropGuard from "@/components/layout/DropGuard";
-import { siteConfig, siteVerification } from "@/lib/site";
+import { hreflang, siteConfig, siteVerification } from "@/lib/site";
+import { mp3Cutter } from "@/lib/tools";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -29,7 +30,8 @@ export const metadata: Metadata = {
   creator: siteConfig.name,
   publisher: siteConfig.name,
   category: "multimedia",
-  alternates: { canonical: "/" },
+  // The home page has no metadata of its own, so its hreflang (English ↔ Hindi) lives here
+  alternates: { canonical: "/", languages: mp3Cutter.languages ? hreflang(mp3Cutter.languages) : undefined },
   openGraph: {
     type: "website",
     siteName: siteConfig.name,

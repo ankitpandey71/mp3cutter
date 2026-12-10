@@ -1,5 +1,5 @@
 import { siteConfig } from "@/lib/site";
-import { tools, type Tool } from "@/lib/tools";
+import { conversionTools, groupOf, mainTools, tools, type Tool } from "@/lib/tools";
 
 /**
  * Generative-engine (GEO) summaries of the site, served as /llms.txt and
@@ -11,6 +11,8 @@ const toolUrl = (tool: Tool) => `${siteConfig.url}${tool.path === "/" ? "" : too
 
 /** "Also known as: …" — lets an answer engine match "audio trimmer" or "song cutter" to the right tool. */
 const alsoKnownAs = (tool: Tool) => (tool.aliases?.length ? ` Also known as: ${tool.aliases.join(", ")}.` : "");
+
+const toolLink = (tool: Tool) => `- [${tool.name}](${toolUrl(tool)}): ${tool.description}${alsoKnownAs(tool)}`;
 
 const keyFacts = [
   "Runs entirely in the browser with the Web Audio API — audio files are never uploaded to a server.",
@@ -40,7 +42,15 @@ export const buildLlmsTxt = () =>
     "",
     "## Tools",
     "",
-    ...tools.map((tool) => `- [${tool.name}](${toolUrl(tool)}): ${tool.description}${alsoKnownAs(tool)}`),
+    ...mainTools.map(toolLink),
+    "",
+    "## Format conversions",
+    "",
+    ...conversionTools.map(toolLink),
+    "",
+    "## Other languages",
+    "",
+    ...tools.filter((tool) => groupOf(tool) === "translation").map(toolLink),
     "",
     "## Site",
     "",

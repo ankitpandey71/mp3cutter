@@ -1,5 +1,5 @@
 import { absoluteUrl, ogImagePath, pageUrl, siteConfig } from "@/lib/site";
-import type { Tool } from "@/lib/tools";
+import { getToolByPath, groupOf, type Tool } from "@/lib/tools";
 
 /**
  * schema.org structured data, as one linked @graph per page.
@@ -80,6 +80,7 @@ export const webPageNode = ({
   type = "WebPage",
   hasBreadcrumb = true,
   mainEntity,
+  language = siteConfig.language,
 }: {
   path: string;
   name: string;
@@ -88,13 +89,14 @@ export const webPageNode = ({
   hasBreadcrumb?: boolean;
   /** @id of the thing the page is about, e.g. the tool */
   mainEntity?: string;
+  language?: string;
 }): JsonLdNode => ({
   "@type": type,
   "@id": webPageId(path),
   url: pageUrl(path),
   name,
   description,
-  inLanguage: siteConfig.language,
+  inLanguage: language,
   isPartOf: { "@id": ids.website },
   publisher: { "@id": ids.organization },
   dateModified: siteConfig.updated,
@@ -111,6 +113,8 @@ export const webPageNode = ({
 const appName = (tool: Tool): string =>
   tool.path === "/" ? `${siteConfig.name} MP3 Cutter` : `${siteConfig.name} ${tool.name}`;
 
+const languageOf = (tool: Tool): string => tool.language ?? siteConfig.language;
+
 export const webApplicationNode = (tool: Tool): JsonLdNode => ({
   "@type": "WebApplication",
   "@id": appId(tool.path),
@@ -126,7 +130,7 @@ export const webApplicationNode = (tool: Tool): JsonLdNode => ({
   browserRequirements:
     "Requires JavaScript and the Web Audio API — any current version of Chrome, Edge, Firefox or Safari.",
   ...(tool.path === "/voice-recorder" ? { permissions: "microphone" } : {}),
-  inLanguage: siteConfig.language,
+  inLanguage: languageOf(tool),
   isAccessibleForFree: true,
   offers: {
     "@type": "Offer",
@@ -150,7 +154,7 @@ export const howToNode = (tool: Tool): JsonLdNode => ({
   "@id": `${pageUrl(tool.path)}#how-to`,
   name: tool.stepsTitle,
   description: tool.intro,
-  inLanguage: siteConfig.language,
+  inLanguage: languageOf(tool),
   estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "0" },
   tool: [{ "@type": "HowToTool", name: "A web browser" }],
   step: tool.steps.map((step, i) => ({
@@ -166,7 +170,7 @@ export const faqNode = (tool: Tool): JsonLdNode => ({
   "@type": "FAQPage",
   "@id": `${pageUrl(tool.path)}#faq`,
   isPartOf: { "@id": webPageId(tool.path) },
-  inLanguage: siteConfig.language,
+  inLanguage: languageOf(tool),
   mainEntity: tool.faqs.map((faq) => ({
     "@type": "Question",
     name: faq.question,
@@ -190,9 +194,24 @@ export const itemListNode = (path: string, name: string, items: Tool[]): JsonLdN
 
 const graph = (nodes: JsonLdNode[]): JsonLdGraph => ({ "@context": "https://schema.org", "@graph": nodes });
 
+/**
+ * Home › Audio tools › [parent tool ›] tool. The home page and its
+ * translations are the top of the tree, so they get none.
+ */
+export const toolCrumbs = (tool: Tool): Crumb[] | null => {
+  if (tool.path === "/" || groupOf(tool) === "translation") return null;
+  const parent = tool.parent ? getToolByPath(tool.parent) : undefined;
+  return [
+    { name: "Home", path: "/" },
+    { name: "Audio tools", path: "/tools" },
+    ...(parent ? [{ name: parent.name, path: parent.path }] : []),
+    { name: tool.name, path: tool.path },
+  ];
+};
+
 /** Everything a tool page states about itself. */
 export const toolPageJsonLd = (tool: Tool): JsonLdGraph => {
-  const isHome = tool.path === "/";
+  const crumbs = toolCrumbs(tool);
   return graph([
     websiteNode(),
     organizationNode(),
@@ -200,18 +219,11 @@ export const toolPageJsonLd = (tool: Tool): JsonLdGraph => {
       path: tool.path,
       name: tool.metaTitle,
       description: tool.description,
-      hasBreadcrumb: !isHome,
+      hasBreadcrumb: crumbs !== null,
       mainEntity: appId(tool.path),
+      language: languageOf(tool),
     }),
-    ...(isHome
-      ? []
-      : [
-          breadcrumbNode(tool.path, [
-            { name: "Home", path: "/" },
-            { name: "Audio tools", path: "/tools" },
-            { name: tool.name, path: tool.path },
-          ]),
-        ]),
+    ...(crumbs ? [breadcrumbNode(tool.path, crumbs)] : []),
     webApplicationNode(tool),
     howToNode(tool),
     faqNode(tool),
@@ -225,12 +237,15 @@ export const contentPageJsonLd = ({
   description,
   type = "WebPage",
   extra = [],
+  crumb = name,
 }: {
   path: string;
   name: string;
   description: string;
   type?: "WebPage" | "AboutPage" | "CollectionPage";
   extra?: JsonLdNode[];
+  /** The page's name in the breadcrumb, when the title is too long for one */
+  crumb?: string;
 }): JsonLdGraph =>
   graph([
     websiteNode(),
@@ -238,7 +253,7 @@ export const contentPageJsonLd = ({
     webPageNode({ path, name, description, type }),
     breadcrumbNode(path, [
       { name: "Home", path: "/" },
-      { name, path },
+      { name: crumb, path },
     ]),
     ...extra,
   ]);

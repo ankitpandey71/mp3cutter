@@ -3,12 +3,35 @@ import Link from "next/link";
 import AdSlot, { adsEnabled } from "@/components/ads/AdSlot";
 import JsonLd from "@/components/seo/JsonLd";
 import { toolPageJsonLd } from "@/lib/jsonld";
-import { tools, type Tool } from "@/lib/tools";
+import { siteConfig } from "@/lib/site";
+import { conversionTools, groupOf, mainTools, type Tool } from "@/lib/tools";
 
 interface ToolPageShellProps {
   tool: Tool;
   children: ReactNode;
 }
+
+/** The shell's own words, for pages whose copy isn't in English */
+const shellText: Record<string, { faq: string; moreTools: string; conversions: string; readIn: string }> = {
+  en: {
+    faq: "Frequently asked questions",
+    moreTools: "More free audio tools",
+    conversions: "Popular conversions",
+    readIn: "Read in English",
+  },
+  hi: {
+    faq: "अक्सर पूछे जाने वाले सवाल",
+    moreTools: "और भी फ्री ऑडियो टूल",
+    conversions: "लोकप्रिय कन्वर्ज़न",
+    readIn: "हिंदी में पढ़ें",
+  },
+};
+
+const textFor = (language: string) => shellText[language] ?? shellText.en;
+
+/** Pages that get the "Popular conversions" links: the converters and their one-format pages */
+const showsConversions = (tool: Tool): boolean =>
+  groupOf(tool) === "conversion" || conversionTools.some((c) => c.parent === tool.path);
 
 const ToolIcon = ({ path, className = "h-5 w-5" }: { path: string; className?: string }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden className={className}>
@@ -17,13 +40,17 @@ const ToolIcon = ({ path, className = "h-5 w-5" }: { path: string; className?: s
 );
 
 const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
-  const relatedTools = tools.filter((t) => t.path !== tool.path);
+  const relatedTools = mainTools.filter((t) => t.path !== tool.path);
+  const language = tool.language ?? siteConfig.language;
+  const text = textFor(language);
+  const otherLanguages = Object.entries(tool.languages ?? {}).filter(([code]) => code !== language);
+  const conversions = showsConversions(tool) ? conversionTools.filter((t) => t.path !== tool.path) : [];
 
   return (
     <div className="flex flex-1 flex-col items-center gap-16 px-4 pt-14 pb-10 sm:px-6 sm:pt-20">
       <JsonLd data={toolPageJsonLd(tool)} />
 
-      <div className="animate-float-up max-w-3xl text-center">
+      <div lang={language} className="animate-float-up max-w-3xl text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-700 dark:text-violet-300">
           <span aria-hidden className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-60" />
@@ -34,7 +61,13 @@ const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
         {/* The kicker carries the search phrase ("Free Online MP3 Cutter") into the h1
             without changing the headline's look */}
         <h1 className="mt-6 text-4xl font-semibold tracking-tight text-zinc-900 sm:text-6xl dark:text-white">
-          <span className="mb-3 block text-sm font-semibold tracking-[0.18em] text-violet-700 uppercase sm:text-base dark:text-violet-300">
+          <span
+            className={`mb-3 block text-sm font-semibold text-violet-700 sm:text-base dark:text-violet-300 ${
+              // Letter-spacing breaks the headline bar that joins Devanagari letters,
+              // and the h1's tight tracking squeezes out the word gaps at this size
+              language === "en" ? "tracking-[0.18em] uppercase" : "tracking-normal"
+            }`}
+          >
             {tool.kicker ?? tool.name}
           </span>
           <span className="sr-only">: </span>
@@ -43,11 +76,26 @@ const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
           {tool.intro}
         </p>
+        {otherLanguages.length > 0 && (
+          <p className="mt-4 text-sm">
+            {otherLanguages.map(([code, path]) => (
+              <Link
+                key={code}
+                href={path}
+                hrefLang={code}
+                lang={code}
+                className="font-medium text-violet-700 underline-offset-4 hover:underline dark:text-violet-300"
+              >
+                {textFor(code).readIn} →
+              </Link>
+            ))}
+          </p>
+        )}
       </div>
 
       <div className="animate-float-up w-full [animation-delay:120ms]">{children}</div>
 
-      <section className="grid w-full max-w-5xl gap-4 sm:grid-cols-3">
+      <section lang={language} className="grid w-full max-w-5xl gap-4 sm:grid-cols-3">
         {tool.features.map((f) => (
           <div key={f.title} className="glass-card p-6">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-violet-500/15 to-fuchsia-500/15 text-violet-600 ring-1 ring-violet-500/20 dark:text-violet-300">
@@ -65,7 +113,7 @@ const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
         </div>
       )}
 
-      <section id="how-to" className="w-full max-w-5xl scroll-mt-24" aria-labelledby="how-to-heading">
+      <section id="how-to" lang={language} className="w-full max-w-5xl scroll-mt-24" aria-labelledby="how-to-heading">
         <h2 id="how-to-heading" className="text-center text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
           {tool.stepsTitle}
         </h2>
@@ -82,9 +130,9 @@ const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
         </ol>
       </section>
 
-      <section id="faq" className="w-full max-w-3xl scroll-mt-24" aria-labelledby="faq-heading">
+      <section id="faq" lang={language} className="w-full max-w-3xl scroll-mt-24" aria-labelledby="faq-heading">
         <h2 id="faq-heading" className="text-center text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-          Frequently asked questions
+          {text.faq}
         </h2>
         <div className="mt-8 flex flex-col gap-3">
           {tool.faqs.map((faq) => (
@@ -101,9 +149,29 @@ const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
         </div>
       </section>
 
+      {conversions.length > 0 && (
+        <section className="w-full max-w-5xl" aria-labelledby="conversions-heading">
+          <h2 id="conversions-heading" className="text-center text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+            {text.conversions}
+          </h2>
+          <ul className="mt-6 flex flex-wrap justify-center gap-2">
+            {conversions.map((t) => (
+              <li key={t.path}>
+                <Link
+                  href={t.path}
+                  className="inline-flex items-center rounded-full border border-violet-500/20 bg-violet-500/10 px-4 py-2 text-sm font-medium text-violet-700 transition hover:border-violet-500/40 hover:bg-violet-500/15 dark:text-violet-300"
+                >
+                  {t.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="w-full max-w-5xl" aria-labelledby="more-tools-heading">
-        <h2 id="more-tools-heading" className="text-center text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-          More free audio tools
+        <h2 id="more-tools-heading" lang={language} className="text-center text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+          {text.moreTools}
         </h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {relatedTools.map((t) => (

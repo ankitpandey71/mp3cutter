@@ -1,9 +1,11 @@
+import { AAC_BITRATE_KBPS, encodeM4a } from "./aac";
 import { AudioFileError, MP3_SAMPLE_RATES, downmixToStereo, getAudioContext } from "./decode";
 import { resampleChannels } from "./resample";
 
 export { downmixToStereo };
 
-export type ExportFormat = "mp3" | "wav";
+/** m4r is AAC in an MP4 container — the iPhone ringtone format */
+export type ExportFormat = "mp3" | "wav" | "m4r";
 
 export type EncodeProgress = (fraction: number) => void;
 
@@ -170,6 +172,7 @@ export const estimateExportBytes = (
 ): number => {
   const seconds = Math.max(0, durationSec);
   if (format === "wav") return 44 + seconds * sampleRate * Math.min(2, Math.max(1, channels)) * 2;
+  if (format === "m4r") return 1000 + (seconds * AAC_BITRATE_KBPS * 1000) / 8;
   return (seconds * Math.min(bitrateKbps, maxMp3Bitrate(sampleRate)) * 1000) / 8;
 };
 
@@ -185,6 +188,7 @@ export const exportAudioBuffer = async (
       onProgress?.(1);
       return blob;
     }
+    if (format === "m4r") return await encodeM4a(buffer, onProgress);
     return await encodeMp3(buffer, bitrateKbps, onProgress);
   } catch (err) {
     if (err instanceof AudioFileError) throw err;

@@ -15,6 +15,8 @@ interface FileDropzoneProps {
   /** Replaces the "Decoding…" text while busy, e.g. "Listening to your track…" */
   loadingLabel?: string;
   kind?: MediaKind;
+  /** Replaces "Drop your audio file here", e.g. "Drop your M4A file here" */
+  label?: string;
 }
 
 // Decorative equalizer bar heights
@@ -26,6 +28,7 @@ const FileDropzone = ({
   isLoading = false,
   loadingLabel,
   kind = "audio",
+  label,
 }: FileDropzoneProps) => {
   const [rejection, setRejection] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -68,7 +71,7 @@ const FileDropzone = ({
     ? (loadingLabel ?? `Decoding your ${media.noun}…`)
     : isDragging
       ? "Release to load"
-      : `Drop your ${media.noun} ${multiple ? "files" : "file"} here`;
+      : (label ?? `Drop your ${media.noun} ${multiple ? "files" : "file"} here`);
 
   return (
     <div

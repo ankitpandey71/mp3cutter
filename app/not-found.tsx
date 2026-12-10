@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { tools } from "@/lib/tools";
+import { mainTools } from "@/lib/tools";
 
 export const metadata = {
   title: "Page not found",
@@ -19,7 +19,7 @@ const NotFound = () => (
       The link may be outdated. Every tool below runs free in your browser.
     </p>
     <div className="flex flex-wrap items-center justify-center gap-2">
-      {tools.slice(0, 6).map((tool) => (
+      {mainTools.slice(0, 6).map((tool) => (
         <Link
           key={tool.path}
           href={tool.path}

@@ -84,6 +84,15 @@ export const ogImagePath = (path: string): string =>
   path === "/" ? "/opengraph-image" : `/og${path}.png`;
 
 // Child segments replace (not merge) openGraph/twitter, so each page rebuilds them in full
+/**
+ * hreflang links for a page that exists in several languages, plus the
+ * x-default Google uses for everyone else (the site-language version).
+ */
+export const hreflang = (languages: Record<string, string>): Record<string, string> => ({
+  ...languages,
+  "x-default": languages[siteConfig.language] ?? "/",
+});
+
 export const pageMetadata = ({
   title,
   description,
@@ -91,6 +100,8 @@ export const pageMetadata = ({
   keywords,
   image = ogImagePath(path),
   imageAlt,
+  locale = siteConfig.locale,
+  languages,
 }: {
   title: string;
   description: string;
@@ -99,6 +110,10 @@ export const pageMetadata = ({
   /** Social-card image; defaults to the page's own card */
   image?: string;
   imageAlt?: string;
+  /** Open Graph locale, e.g. "hi_IN" */
+  locale?: string;
+  /** The page in every language it exists in, e.g. { en: "/", hi: "/hi" } */
+  languages?: Record<string, string>;
 }): Metadata => {
   const fullTitle = `${title} | ${siteConfig.name}`;
   const alt = imageAlt ?? fullTitle;
@@ -106,14 +121,14 @@ export const pageMetadata = ({
     title,
     description,
     keywords,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(languages ? { languages: hreflang(languages) } : {}) },
     openGraph: {
       type: "website",
       siteName: siteConfig.name,
       title: fullTitle,
       description,
       url: path,
-      locale: siteConfig.locale,
+      locale,
       images: [{ url: image, width: 1200, height: 630, alt, type: "image/png" }],
     },
     twitter: {

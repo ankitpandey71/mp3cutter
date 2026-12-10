@@ -2,7 +2,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { ToolCard } from "@/components/tools/ToolPageShell";
 import { contentPageJsonLd, itemListNode } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/site";
-import { tools } from "@/lib/tools";
+import { conversionTools, mainTools } from "@/lib/tools";
 
 // Targets the "suite" searches: "audio editor online free no sign up", "mp3 editor online", "edit mp3 online"
 const title = "Free Online Audio Editor & MP3 Tools — No Sign-up";
@@ -30,7 +30,9 @@ const ToolsPage = () => {
           name: title,
           description,
           type: "CollectionPage",
-          extra: [itemListNode("/tools", "SnipAudio audio tools", tools)],
+          // Matches the middle crumb of every tool page: Home › Audio tools › …
+          crumb: "Audio tools",
+          extra: [itemListNode("/tools", "SnipAudio audio tools", [...mainTools, ...conversionTools])],
         })}
       />
       <div className="text-center">
@@ -46,10 +48,20 @@ const ToolsPage = () => {
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        {tools.map((tool) => (
+        {mainTools.map((tool) => (
           <ToolCard key={tool.path} tool={tool} />
         ))}
       </div>
+      <section aria-labelledby="conversions-heading">
+        <h2 id="conversions-heading" className="text-center text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+          Popular conversions
+        </h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {conversionTools.map((tool) => (
+            <ToolCard key={tool.path} tool={tool} />
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

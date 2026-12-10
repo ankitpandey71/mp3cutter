@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { absoluteUrl, ogImagePath, pageUrl, siteConfig } from "@/lib/site";
-import { tools } from "@/lib/tools";
+import { absoluteUrl, hreflang, ogImagePath, pageUrl, siteConfig } from "@/lib/site";
+import { groupOf, tools, type Tool } from "@/lib/tools";
 
 /**
  * lastModified comes from siteConfig.updated rather than the build time: a
@@ -11,17 +11,28 @@ import { tools } from "@/lib/tools";
 const entry = (
   path: string,
   changeFrequency: NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>,
-  priority: number
+  priority: number,
+  languages?: Record<string, string>
 ): MetadataRoute.Sitemap[number] => ({
   url: pageUrl(path),
   lastModified: siteConfig.updated,
   changeFrequency,
   priority,
   images: [absoluteUrl(ogImagePath(path))],
+  // Every language version lists all of them, itself included, as Google asks
+  ...(languages
+    ? {
+        alternates: {
+          languages: Object.fromEntries(Object.entries(hreflang(languages)).map(([code, p]) => [code, pageUrl(p)])),
+        },
+      }
+    : {}),
 });
 
+const priorityOf = (tool: Tool): number => (tool.path === "/" ? 1 : groupOf(tool) === "tool" ? 0.9 : 0.8);
+
 const sitemap = (): MetadataRoute.Sitemap => [
-  ...tools.map((tool) => entry(tool.path, "weekly", tool.path === "/" ? 1 : 0.9)),
+  ...tools.map((tool) => entry(tool.path, "weekly", priorityOf(tool), tool.languages)),
   entry("/tools", "weekly", 0.7),
   entry("/about", "monthly", 0.5),
   entry("/privacy", "yearly", 0.3),

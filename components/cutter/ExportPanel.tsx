@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
+import { AAC_BITRATE_KBPS, NO_AAC_MESSAGE, canEncodeAac } from "@/lib/audio/aac";
 import { estimateExportBytes, maxMp3Bitrate, type ExportFormat } from "@/lib/audio/encode";
 import { formatBytes, formatTime } from "@/lib/utils/formatTime";
 
@@ -22,7 +23,22 @@ interface ExportPanelProps {
   /** Used for the file-size estimate and to cap the bitrate at low sample rates */
   sampleRate?: number;
   channels?: number;
+  /** The formats offered, in order; the first is selected to start with */
+  formats?: ExportFormat[];
+  /** A caution shown above the download button, e.g. that the clip is too long for an iPhone */
+  notice?: string;
 }
+
+const DEFAULT_FORMATS: ExportFormat[] = ["mp3", "wav"];
+
+const FORMAT_HINTS: Record<ExportFormat, string> = {
+  mp3: "Compressed — plays everywhere",
+  m4r: "iPhone ringtone format (AAC)",
+  wav: "Uncompressed, lossless — about 10× bigger",
+};
+
+/** Spelled out so Tailwind sees each class */
+const FORMAT_COLUMNS: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" };
 
 const BITRATES = [128, 192, 256, 320];
 
@@ -48,12 +64,28 @@ const ExportPanel = ({
   fadeLimit = 5,
   sampleRate = 44100,
   channels = 2,
+  formats = DEFAULT_FORMATS,
+  notice,
 }: ExportPanelProps) => {
-  const [format, setFormat] = useState<ExportFormat>("mp3");
+  const [format, setFormat] = useState<ExportFormat>(formats[0] ?? "mp3");
+  // null until the browser has answered whether it can encode AAC
+  const [aacSupported, setAacSupported] = useState<boolean | null>(null);
+  const offersM4r = formats.includes("m4r");
   const [bitrate, setBitrate] = useState(192);
   const [fadeIn, setFadeIn] = useState(defaultFadeIn);
   const [fadeOut, setFadeOut] = useState(defaultFadeOut);
   const id = useId();
+
+  useEffect(() => {
+    if (!offersM4r) return;
+    let cancelled = false;
+    void canEncodeAac().then((supported) => {
+      if (!cancelled) setAacSupported(supported);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [offersM4r]);
 
   const duration = Math.max(0, outputDuration ?? end - start);
   const maxFade = showFades ? Math.max(0, Math.min(fadeLimit, duration / 2)) : 0;
@@ -93,23 +125,34 @@ const ExportPanel = ({
           <span className={labelClass} id={`${id}-format`}>
             Format
           </span>
-          <div role="group" aria-labelledby={`${id}-format`} className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-900/5 p-1 dark:bg-white/5">
-            {(["mp3", "wav"] as ExportFormat[]).map((f) => (
+          <div
+            role="group"
+            aria-labelledby={`${id}-format`}
+            className={`grid ${FORMAT_COLUMNS[formats.length] ?? "grid-cols-3"} gap-1 rounded-xl bg-zinc-900/5 p-1 dark:bg-white/5`}
+          >
+            {formats.map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setFormat(f)}
+                disabled={f === "m4r" && aacSupported !== true}
                 aria-pressed={format === f}
-                title={f === "mp3" ? "Compressed — plays everywhere" : "Uncompressed, lossless — about 10× bigger"}
-                className={`${segment(format === f)} px-4 py-2 text-sm font-semibold uppercase`}
+                title={f === "m4r" && aacSupported === false ? NO_AAC_MESSAGE : FORMAT_HINTS[f]}
+                className={`${segment(format === f)} px-2 py-2 text-sm font-semibold uppercase`}
               >
                 {f}
               </button>
             ))}
           </div>
+          {offersM4r && aacSupported === false && (
+            <p className="mt-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+              M4R needs Chrome or Edge on Windows or Mac, or Safari 26+. The MP3 works as an iPhone ringtone on iOS 26
+              and later.
+            </p>
+          )}
         </div>
 
-        <div className={`transition-opacity ${format === "wav" ? "opacity-40" : ""}`}>
+        <div className={`transition-opacity ${format !== "mp3" ? "opacity-40" : ""}`}>
           <span className={labelClass} id={`${id}-bitrate`}>
             <span>
               Bitrate <span className="font-mono normal-case tracking-normal">kbps</span>
@@ -120,7 +163,7 @@ const ExportPanel = ({
               <button
                 key={b}
                 type="button"
-                disabled={format === "wav" || b > bitrateCap}
+                disabled={format !== "mp3" || b > bitrateCap}
                 onClick={() => setBitrate(b)}
                 aria-pressed={bitrate === b}
                 title={BITRATE_HINTS[b]}
@@ -182,6 +225,12 @@ const ExportPanel = ({
         )}
       </div>
 
+      {notice && (
+        <p role="status" className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+          {notice}
+        </p>
+      )}
+
       <button
         type="button"
         disabled={isExporting || duration <= 0}
@@ -216,7 +265,11 @@ const ExportPanel = ({
         {duration > 0 ? (
           <>
             About <span className="font-medium text-zinc-700 dark:text-zinc-300">{formatBytes(estimate)}</span> ·{" "}
-            {format === "mp3" ? `MP3 ${Math.min(bitrate, bitrateCap)} kbps` : "16-bit WAV"}
+            {format === "mp3"
+              ? `MP3 ${Math.min(bitrate, bitrateCap)} kbps`
+              : format === "m4r"
+                ? `M4R ringtone · AAC ${AAC_BITRATE_KBPS} kbps`
+                : "16-bit WAV"}
           </>
         ) : (
           "Select a part of the audio to export"

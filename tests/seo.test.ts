@@ -5,7 +5,7 @@ import { contentPageJsonLd, itemListNode, serializeJsonLd, toolPageJsonLd } from
 import { buildLlmsFullTxt, buildLlmsTxt } from "@/lib/llms";
 import { ogCards } from "@/lib/og";
 import { ogImagePath, pageMetadata, pageUrl, siteConfig } from "@/lib/site";
-import { mp3Cutter, tools } from "@/lib/tools";
+import { conversionTools, getToolByPath, groupOf, hindiCutter, mainTools, mp3Cutter, tools } from "@/lib/tools";
 
 type Node = Record<string, unknown>;
 
@@ -20,12 +20,22 @@ describe("tool page structured data", () => {
     expect(types).not.toContain("BreadcrumbList");
   });
 
-  it("gives every other tool a Home › Audio tools › Tool breadcrumb", () => {
-    for (const tool of tools.filter((t) => t.path !== "/")) {
+  it("gives every other tool a Home › Audio tools › [parent ›] Tool breadcrumb", () => {
+    for (const tool of tools.filter((t) => t.path !== "/" && groupOf(t) !== "translation")) {
       const crumbs = toolPageJsonLd(tool)["@graph"].find((n) => n["@type"] === "BreadcrumbList") as Node;
       const items = crumbs.itemListElement as { name: string; item: string; position: number }[];
-      expect(items.map((i) => i.position)).toEqual([1, 2, 3]);
-      expect(items[2]).toMatchObject({ name: tool.name, item: pageUrl(tool.path) });
+      const parent = tool.parent ? getToolByPath(tool.parent) : undefined;
+      expect(items.map((i) => i.name)).toEqual(["Home", "Audio tools", ...(parent ? [parent.name] : []), tool.name]);
+      expect(items.map((i) => i.position)).toEqual(items.map((_, i) => i + 1));
+      expect(items.at(-1)).toMatchObject({ item: pageUrl(tool.path) });
+    }
+  });
+
+  it("keeps a translated page at the top of the tree, in its own language", () => {
+    const graph = toolPageJsonLd(hindiCutter)["@graph"];
+    expect(graph.map((n) => n["@type"])).not.toContain("BreadcrumbList");
+    for (const node of graph.filter((n) => "inLanguage" in n && n["@type"] !== "WebSite")) {
+      expect(node.inLanguage, String(node["@type"])).toBe("hi");
     }
   });
 
@@ -196,5 +206,60 @@ describe("search copy", () => {
       expect(short, tool.name).toContain(line);
       expect(full, tool.name).toContain(line);
     }
+  });
+});
+
+describe("format and language pages", () => {
+  it("runs each conversion page on its parent tool's converter", () => {
+    expect(conversionTools.length).toBeGreaterThan(0);
+    for (const tool of conversionTools) {
+      const parent = getToolByPath(tool.parent ?? "");
+      expect(parent, tool.name).toBeDefined();
+      expect(mainTools, tool.name).toContain(parent);
+      expect(tool.effect, tool.name).toBe(parent!.effect);
+      expect(tool.dropLabel, tool.name).toMatch(/^Drop your .+ here$/);
+    }
+  });
+
+  it("never aims two pages at the same main search phrase", () => {
+    for (const tool of tools) {
+      for (const other of tools.filter((t) => t !== tool)) {
+        expect(other.keywords, `${other.name} competes with ${tool.name}`).not.toContain(tool.keywords[0]);
+      }
+    }
+  });
+
+  it("links language versions both ways, each in the language it claims", () => {
+    for (const tool of tools.filter((t) => t.languages)) {
+      for (const [code, path] of Object.entries(tool.languages!)) {
+        const version = getToolByPath(path);
+        expect(version, `${tool.name} → ${code}`).toBeDefined();
+        expect(version!.languages).toEqual(tool.languages);
+        expect(version!.language ?? siteConfig.language).toBe(code);
+      }
+    }
+  });
+
+  it("adds an x-default to hreflang and lists every version in the sitemap", () => {
+    const meta = pageMetadata({ title: "t", description: "d", path: "/hi", languages: { en: "/", hi: "/hi" } });
+    expect(meta.alternates?.languages).toEqual({ en: "/", hi: "/hi", "x-default": "/" });
+
+    const entries = sitemap();
+    for (const path of ["/", "/hi"]) {
+      const entry = entries.find((e) => e.url === pageUrl(path));
+      expect(entry?.alternates?.languages, path).toEqual({
+        en: pageUrl("/"),
+        hi: pageUrl("/hi"),
+        "x-default": pageUrl("/"),
+      });
+    }
+  });
+
+  it("files conversions and translations under their own llms.txt sections", () => {
+    const txt = buildLlmsTxt();
+    const section = (heading: string) => txt.split(`## ${heading}\n`)[1].split("\n## ")[0];
+    for (const tool of conversionTools) expect(section("Format conversions")).toContain(`[${tool.name}](`);
+    expect(section("Other languages")).toContain(`[${hindiCutter.name}](`);
+    for (const tool of mainTools) expect(section("Tools")).toContain(`[${tool.name}](`);
   });
 });

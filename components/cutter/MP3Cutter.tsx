@@ -31,6 +31,10 @@ export interface CutterPreset {
   fadeOut?: number;
   /** Appended to the downloaded file name, e.g. "ringtone" → song-ringtone.mp3 */
   fileSuffix?: string;
+  /** Export formats offered, first one selected (defaults to MP3 and WAV) */
+  formats?: ExportFormat[];
+  /** A caution shown once the selection passes `seconds`, e.g. an iPhone's ringtone limit */
+  lengthWarning?: { seconds: number; message: string };
 }
 
 interface MP3CutterProps {
@@ -211,6 +215,12 @@ const MP3Cutter = ({ preset = {} }: MP3CutterProps) => {
         actionLabel={mode === "remove" ? "Cut Out & Download" : "Cut & Download"}
         sampleRate={buffer.sampleRate}
         channels={buffer.numberOfChannels}
+        formats={preset.formats}
+        notice={
+          preset.lengthWarning && mode === "keep" && selectionLength > preset.lengthWarning.seconds
+            ? preset.lengthWarning.message
+            : undefined
+        }
       />
 
       {errorBanner}

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/lib/site";
-import { tools } from "@/lib/tools";
+import { mainTools, tools } from "@/lib/tools";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -30,7 +30,7 @@ export const ogCards: OgCard[] = [
     slug: "tools",
     eyebrow: "Free online audio editor",
     title: "Every audio tool you need",
-    subtitle: `${tools.length} free tools that run in your browser — no uploads, no signup.`,
+    subtitle: `${mainTools.length} free tools that run in your browser — no uploads, no signup.`,
   },
   {
     slug: "about",
