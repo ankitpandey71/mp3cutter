@@ -1,4 +1,5 @@
 import { siteConfig } from "@/lib/site";
+import { guides } from "@/lib/guides";
 import { conversionTools, groupOf, mainTools, tools, type Tool } from "@/lib/tools";
 
 /**
@@ -51,6 +52,10 @@ export const buildLlmsTxt = () =>
     "## Other languages",
     "",
     ...tools.filter((tool) => groupOf(tool) === "translation").map(toolLink),
+    "",
+    "## Guides",
+    "",
+    ...guides.map((guide) => `- [${guide.metaTitle}](${siteConfig.url}${guide.path}): ${guide.answer}`),
     "",
     "## Site",
     "",

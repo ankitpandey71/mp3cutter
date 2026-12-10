@@ -1,4 +1,5 @@
 import { absoluteUrl, ogImagePath, pageUrl, siteConfig } from "@/lib/site";
+import type { Guide } from "@/lib/guides";
 import { getToolByPath, groupOf, type Tool } from "@/lib/tools";
 
 /**
@@ -256,6 +257,52 @@ export const contentPageJsonLd = ({
       { name: crumb, path },
     ]),
     ...extra,
+  ]);
+
+/**
+ * A guide: the page, Home › Guides › guide, the article itself (written and
+ * published by the organisation, about the tools it links to) and its FAQ.
+ */
+export const guidePageJsonLd = (guide: Guide): JsonLdGraph =>
+  graph([
+    websiteNode(),
+    organizationNode(),
+    webPageNode({
+      path: guide.path,
+      name: guide.metaTitle,
+      description: guide.description,
+      mainEntity: `${pageUrl(guide.path)}#article`,
+      language: guide.language,
+    }),
+    breadcrumbNode(guide.path, [
+      { name: "Home", path: "/" },
+      { name: "Guides", path: "/guides" },
+      { name: guide.kicker, path: guide.path },
+    ]),
+    {
+      "@type": "Article",
+      "@id": `${pageUrl(guide.path)}#article`,
+      headline: guide.title,
+      description: guide.description,
+      inLanguage: guide.language,
+      datePublished: guide.published,
+      dateModified: guide.updated,
+      author: { "@id": ids.organization },
+      publisher: { "@id": ids.organization },
+      mainEntityOfPage: { "@id": webPageId(guide.path) },
+      image: absoluteUrl(ogImagePath(guide.path)),
+      about: guide.tools.filter((path) => getToolByPath(path)).map((path) => ({ "@id": appId(path) })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${pageUrl(guide.path)}#faq`,
+      inLanguage: guide.language,
+      mainEntity: guide.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    },
   ]);
 
 /** Serialises for a <script> tag; escaping "<" keeps a stray "</script>" from ending it early. */

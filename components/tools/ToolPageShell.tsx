@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import AdSlot, { adsEnabled } from "@/components/ads/AdSlot";
 import JsonLd from "@/components/seo/JsonLd";
+import { guidesForTool } from "@/lib/guides";
 import { toolPageJsonLd } from "@/lib/jsonld";
 import { siteConfig } from "@/lib/site";
 import { conversionTools, groupOf, mainTools, type Tool } from "@/lib/tools";
@@ -12,16 +13,18 @@ interface ToolPageShellProps {
 }
 
 /** The shell's own words, for pages whose copy isn't in English */
-const shellText: Record<string, { faq: string; moreTools: string; conversions: string; readIn: string }> = {
+const shellText: Record<string, { faq: string; moreTools: string; conversions: string; readIn: string; guides: string }> = {
   en: {
     faq: "Frequently asked questions",
     moreTools: "More free audio tools",
+    guides: "Step-by-step guides",
     conversions: "Popular conversions",
     readIn: "Read in English",
   },
   hi: {
     faq: "अक्सर पूछे जाने वाले सवाल",
     moreTools: "और भी फ्री ऑडियो टूल",
+    guides: "स्टेप-बाय-स्टेप गाइड",
     conversions: "लोकप्रिय कन्वर्ज़न",
     readIn: "हिंदी में पढ़ें",
   },
@@ -44,6 +47,8 @@ const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
   const language = tool.language ?? siteConfig.language;
   const text = textFor(language);
   const otherLanguages = Object.entries(tool.languages ?? {}).filter(([code]) => code !== language);
+  // English pages list every guide that uses the tool; other languages only their own
+  const toolGuides = guidesForTool(tool.path).filter((g) => language !== "en" ? g.language === language : true);
   const conversions = showsConversions(tool) ? conversionTools.filter((t) => t.path !== tool.path) : [];
 
   return (
@@ -148,6 +153,24 @@ const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
           ))}
         </div>
       </section>
+
+      {toolGuides.length > 0 && (
+        <section className="w-full max-w-3xl" aria-labelledby="guides-heading">
+          <h2 id="guides-heading" lang={language} className="text-center text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+            {text.guides}
+          </h2>
+          <ul className="mt-6 space-y-3">
+            {toolGuides.map((g) => (
+              <li key={g.path}>
+                <Link href={g.path} lang={g.language} className="glass-card block p-5 transition hover:ring-1 hover:ring-violet-500/30">
+                  <span className="font-semibold text-zinc-900 dark:text-white">{g.title}</span>
+                  <span className="mt-1 block text-sm text-zinc-500 dark:text-zinc-400">{g.answer}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {conversions.length > 0 && (
         <section className="w-full max-w-5xl" aria-labelledby="conversions-heading">

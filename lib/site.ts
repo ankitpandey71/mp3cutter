@@ -79,9 +79,12 @@ export const siteVerification = (): Metadata["verification"] => {
   };
 };
 
-/** The social-card image for a page: /og/<slug>.png, or the home card for "/". */
+/**
+ * The social-card image for a page: /og/<slug>.png, or the home card for "/".
+ * Nested pages flatten into one segment: /guides/x → /og/guides-x.png.
+ */
 export const ogImagePath = (path: string): string =>
-  path === "/" ? "/opengraph-image" : `/og${path}.png`;
+  path === "/" ? "/opengraph-image" : `/og/${path.slice(1).replace(/\//g, "-")}.png`;
 
 // Child segments replace (not merge) openGraph/twitter, so each page rebuilds them in full
 /**

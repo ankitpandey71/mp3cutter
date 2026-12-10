@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/lib/site";
+import { guides } from "@/lib/guides";
 import { mainTools, tools } from "@/lib/tools";
 
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -38,6 +39,18 @@ export const ogCards: OgCard[] = [
     title: `About ${siteConfig.name}`,
     subtitle: "Free, private audio editing that never leaves your device.",
   },
+  {
+    slug: "guides",
+    eyebrow: "Guides",
+    title: "Audio how-to guides",
+    subtitle: "Step-by-step help for ringtones, cutting, joining and converting.",
+  },
+  ...guides.map((guide) => ({
+    slug: guide.path.slice(1).replace(/\//g, "-"),
+    eyebrow: "Guide",
+    title: guide.card.title,
+    subtitle: guide.card.subtitle,
+  })),
   {
     slug: "privacy",
     eyebrow: "Privacy",

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl, hreflang, ogImagePath, pageUrl, siteConfig } from "@/lib/site";
+import { guides } from "@/lib/guides";
 import { groupOf, tools, type Tool } from "@/lib/tools";
 
 /**
@@ -34,6 +35,8 @@ const priorityOf = (tool: Tool): number => (tool.path === "/" ? 1 : groupOf(tool
 const sitemap = (): MetadataRoute.Sitemap => [
   ...tools.map((tool) => entry(tool.path, "weekly", priorityOf(tool), tool.languages)),
   entry("/tools", "weekly", 0.7),
+  entry("/guides", "weekly", 0.6),
+  ...guides.map((guide) => entry(guide.path, "monthly", 0.6)),
   entry("/about", "monthly", 0.5),
   entry("/privacy", "yearly", 0.3),
 ];
