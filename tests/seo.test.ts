@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { contentPageJsonLd, itemListNode, serializeJsonLd, toolPageJsonLd } from "@/lib/jsonld";
+import { buildLlmsFullTxt, buildLlmsTxt } from "@/lib/llms";
 import { ogCards } from "@/lib/og";
 import { ogImagePath, pageMetadata, pageUrl, siteConfig } from "@/lib/site";
 import { mp3Cutter, tools } from "@/lib/tools";
@@ -131,5 +132,69 @@ describe("social cards", () => {
     expect(images[0].url).toBe("/og/pitch-shifter.png");
     expect(ogImagePath("/")).toBe("/opengraph-image");
     expect(meta.alternates?.canonical).toBe("/pitch-shifter");
+  });
+});
+
+describe("search copy", () => {
+  // What Google shows before truncating: ~60 characters of title, ~155–160 of description
+  const fullTitle = (tool: (typeof tools)[number]) =>
+    tool.path === "/" ? tool.metaTitle : `${tool.metaTitle} | ${siteConfig.name}`;
+
+  it("keeps every title short enough to show in full", () => {
+    for (const tool of tools) expect(fullTitle(tool).length, tool.name).toBeLessThanOrEqual(66);
+  });
+
+  it("keeps every description between a useful and a truncated length", () => {
+    for (const tool of tools) {
+      expect(tool.description.length, tool.name).toBeGreaterThanOrEqual(120);
+      expect(tool.description.length, tool.name).toBeLessThanOrEqual(160);
+    }
+  });
+
+  it("gives every page its own title and description", () => {
+    expect(new Set(tools.map((t) => t.metaTitle)).size).toBe(tools.length);
+    expect(new Set(tools.map((t) => t.description)).size).toBe(tools.length);
+  });
+
+  it("shares the home page's copy with the layout defaults it is served with", () => {
+    expect(mp3Cutter.metaTitle).toBe(siteConfig.title);
+    expect(mp3Cutter.description).toBe(siteConfig.description);
+    expect(mp3Cutter.keywords).toEqual(siteConfig.keywords);
+  });
+
+  it("lists a focused, de-duplicated set of lowercase search phrases per tool", () => {
+    for (const tool of tools) {
+      expect(tool.keywords.length, tool.name).toBeGreaterThanOrEqual(8);
+      expect(tool.keywords.length, tool.name).toBeLessThanOrEqual(15);
+      expect(new Set(tool.keywords).size, tool.name).toBe(tool.keywords.length);
+      for (const keyword of tool.keywords) expect(keyword, tool.name).toBe(keyword.toLowerCase().trim());
+    }
+  });
+
+  it("puts the tool's main search phrase in its title", () => {
+    for (const tool of tools) {
+      const words = tool.keywords[0].split(" ");
+      const title = tool.metaTitle.toLowerCase();
+      for (const word of words) expect(title, `${tool.name}: "${tool.keywords[0]}"`).toContain(word);
+    }
+  });
+
+  it("never repeats an FAQ question on the same page", () => {
+    for (const tool of tools) {
+      const questions = tool.faqs.map((f) => f.question);
+      expect(new Set(questions).size, tool.name).toBe(questions.length);
+    }
+  });
+
+  it("publishes each tool's other names as schema.org alternateName and in llms.txt", () => {
+    const short = buildLlmsTxt();
+    const full = buildLlmsFullTxt();
+    for (const tool of tools.filter((t) => t.aliases?.length)) {
+      const app = toolPageJsonLd(tool)["@graph"].find((n) => n["@type"] === "WebApplication") as Node;
+      expect(app.alternateName, tool.name).toEqual(tool.aliases);
+      const line = `Also known as: ${tool.aliases!.join(", ")}.`;
+      expect(short, tool.name).toContain(line);
+      expect(full, tool.name).toContain(line);
+    }
   });
 });

@@ -115,6 +115,8 @@ export const webApplicationNode = (tool: Tool): JsonLdNode => ({
   "@type": "WebApplication",
   "@id": appId(tool.path),
   name: appName(tool),
+  // The other names people search for it by ("audio trimmer", "song cutter")
+  ...(tool.aliases?.length ? { alternateName: tool.aliases } : {}),
   url: pageUrl(tool.path),
   description: tool.description,
   image: absoluteUrl(ogImagePath(tool.path)),

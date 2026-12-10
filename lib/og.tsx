@@ -28,7 +28,7 @@ export const ogCards: OgCard[] = [
     })),
   {
     slug: "tools",
-    eyebrow: "Free audio tools",
+    eyebrow: "Free online audio editor",
     title: "Every audio tool you need",
     subtitle: `${tools.length} free tools that run in your browser — no uploads, no signup.`,
   },

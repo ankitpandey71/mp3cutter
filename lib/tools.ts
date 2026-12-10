@@ -1,4 +1,14 @@
 import type { EffectId } from "@/components/processor/effects";
+import { siteConfig } from "@/lib/site";
+
+/*
+ * Search copy below is matched to real queries: Google autocomplete for each
+ * tool in the US and India (Dec 2026). Titles lead with the most-typed phrase,
+ * descriptions carry the next two or three, and FAQ questions are worded the
+ * way people ask them ("How do I cut a song on iPhone or Android?"). Keywords
+ * only list phrasings the tool genuinely serves — nothing for YouTube links,
+ * apps or features that don't exist here.
+ */
 
 export interface ToolFaq {
   question: string;
@@ -22,7 +32,10 @@ export interface Tool {
   /** Page <title>; the home page uses it verbatim, others get the site template */
   metaTitle: string;
   description: string;
+  /** Search phrases for the keywords meta tag and schema.org keywords, most important first */
   keywords: string[];
+  /** Other names people search for this tool by; becomes schema.org alternateName */
+  aliases?: string[];
   badge: string;
   /** Short search phrase shown above the headline, inside the h1; defaults to the name */
   kicker?: string;
@@ -99,25 +112,16 @@ export const mp3Cutter: Tool = {
   path: "/",
   name: "MP3 Cutter",
   tagline: "Trim any audio file to the exact part you need.",
-  metaTitle: "SnipAudio — Free Online MP3 Cutter & Audio Trimmer (No Upload)",
-  description:
-    "Cut and trim MP3, WAV, OGG, M4A, AAC and FLAC free in your browser. No uploads, no signup, no watermark — add fade in/out and export as MP3 or WAV.",
-  keywords: [
-    "mp3 cutter",
-    "online mp3 cutter",
-    "audio cutter",
-    "audio trimmer",
-    "trim mp3",
-    "cut mp3 online",
-    "wav cutter",
-    "free audio editor",
-    "cut audio without upload",
-  ],
+  // The home page's metadata comes from the layout, so it shares siteConfig's copy
+  metaTitle: siteConfig.title,
+  description: siteConfig.description,
+  keywords: siteConfig.keywords,
+  aliases: ["Audio Cutter", "MP3 Trimmer", "Audio Trimmer", "Song Cutter", "Music Cutter"],
   badge: "Runs 100% in your browser",
-  kicker: "Free Online MP3 Cutter",
+  kicker: "Free Online MP3 & Audio Cutter",
   heading: { before: "Cut audio with", highlight: "studio precision" },
   intro:
-    "Trim intros, remove silence, or grab the perfect clip. Free, private, and fast — your audio is never uploaded anywhere.",
+    "Trim a song, clip the audio from a video, or cut a part out of the middle. Free, private and fast — your audio is never uploaded anywhere.",
   icon: icons.scissors,
   features: [
     privacyFeature,
@@ -128,7 +132,7 @@ export const mp3Cutter: Tool = {
     },
     freeFeature,
   ],
-  stepsTitle: "How to cut an MP3 online",
+  stepsTitle: "How to cut a song or MP3 online",
   steps: [
     { title: "Drop your file", body: "MP3, WAV, M4A, OGG, FLAC — or a video." },
     { title: "Select the part", body: "Drag the handles, type exact times, or tap a preset like TikTok 15s." },
@@ -139,7 +143,7 @@ export const mp3Cutter: Tool = {
     {
       question: "Is SnipAudio really free?",
       answer:
-        "Yes. Cutting, fading and exporting are completely free with no watermark, no signup and no limit on the number of files.",
+        "Yes. Cutting, fading and exporting are completely free, with no watermark, no sign-up or login, and no limit on the number of files.",
     },
     privacyFaq,
     formatsFaq,
@@ -149,19 +153,29 @@ export const mp3Cutter: Tool = {
         "Select the part you want to remove, switch the selection to “Cut it out”, and download. SnipAudio deletes the highlighted section and joins the two ends with a tiny crossfade, so there's no click at the join. Use “Preview the cut” to hear it first.",
     },
     {
-      question: "Does cutting an MP3 lower its quality?",
+      question: "Can I cut an MP3 without losing quality?",
       answer:
-        "Saving re-encodes the audio, so pick 256 or 320 kbps MP3 to keep it sounding like the original, or WAV for a lossless copy. A 192 kbps export is the sensible default and sounds the same as the source to most listeners.",
+        "Saving re-encodes the audio, so choose 320 kbps — the highest MP3 quality — to keep it sounding like the original, or WAV for a lossless copy. The default 192 kbps already sounds the same as the source to most listeners.",
+    },
+    {
+      question: "Can I cut the audio from a video?",
+      answer:
+        "Yes. Drop an MP4, MOV or WEBM video and the cutter opens its soundtrack — select the part you want and download it as MP3 or WAV. To save the whole soundtrack instead, use Video to MP3.",
+    },
+    {
+      question: "How do I cut a song on iPhone or Android?",
+      answer:
+        "Open SnipAudio in Safari or Chrome — there's no app to install. Tap the drop area to pick a song from Files or your music folder, drag the handles or use “Start at playhead” and “End at playhead” to set the cut, then download. It works the same way on Windows, Mac, Linux and iPad.",
+    },
+    {
+      question: "Can I also join MP3 files or make a ringtone?",
+      answer:
+        "Yes. The Audio Joiner merges several MP3s or other audio files into one track, with a gap or crossfade between them, and the Ringtone Maker turns the best 30 seconds of any song into a ringtone with fades. Both are free and run in your browser like the cutter.",
     },
     {
       question: "Is there a file size or length limit?",
       answer:
         "There's no fixed limit — files up to 1 GB can be opened, and the real ceiling is your device's memory. Hour-long recordings work on most computers; on phones, files under about an hour are safest.",
-    },
-    {
-      question: "Does it work on phones and tablets?",
-      answer:
-        "Yes. SnipAudio runs in any modern browser on Android, iPhone, iPad, Windows, macOS and Linux — there is nothing to install. On a phone, use the “Start at playhead” and “End at playhead” buttons to set the cut precisely.",
     },
   ],
 };
@@ -170,35 +184,42 @@ export const ringtoneMaker: Tool = {
   path: "/ringtone-maker",
   name: "Ringtone Maker",
   tagline: "Turn any song into a 30-second ringtone with fades.",
-  metaTitle: "Ringtone Maker — Make a Ringtone from Any Song Online, Free",
+  metaTitle: "Ringtone Maker Online Free — Song to Ringtone Cutter",
   description:
-    "Make a ringtone from any song in seconds. Pick the best 30 seconds, add a smooth fade in and out, and download as MP3 — free, with no signup.",
+    "Make a ringtone from any song or video in seconds. Pick the best 30 seconds, add fades and download an MP3 for Android or iPhone — free, no app, no upload.",
   keywords: [
     "ringtone maker",
-    "make ringtone online",
+    "ringtone maker online free",
     "ringtone cutter",
-    "mp3 ringtone maker",
-    "custom ringtone",
-    "free ringtone maker",
+    "ringtone cutter online",
     "song to ringtone",
+    "song to ringtone converter",
+    "make ringtone from song",
+    "make ringtone from video",
+    "cut song for ringtone",
+    "ringtone maker for iphone",
+    "ringtone maker android",
+    "mp3 cutter for ringtone",
   ],
+  aliases: ["Ringtone Cutter", "Song to Ringtone Converter"],
   badge: "Ringtone-ready in 30 seconds",
+  kicker: "Free Ringtone Maker & Cutter",
   heading: { before: "Make a ringtone from", highlight: "any song" },
   intro:
-    "We pre-select a 30-second clip with smooth fades — just slide it to your favourite part and download. Free, private, no app needed.",
+    "We pre-select a 30-second clip with smooth fades — just slide it to your favourite part and download. Works with songs and videos, on Android and iPhone. Free, private, no app needed.",
   icon: icons.bell,
   features: [
     {
       title: "Perfect length, preset",
-      body: "Starts with a 30-second selection (capped at 40s, the iPhone limit) and gentle fades applied.",
+      body: "Starts with a 30-second selection — the most an iPhone ringtone made in GarageBand can be — with gentle fades applied.",
       icon: icons.bell,
     },
     privacyFeature,
     freeFeature,
   ],
-  stepsTitle: "How to make a ringtone online",
+  stepsTitle: "How to make a ringtone from a song",
   steps: [
-    { title: "Drop your song", body: "Any MP3, M4A, WAV or other audio file." },
+    { title: "Drop your song", body: "Any MP3, M4A, WAV or other audio file — or a video." },
     { title: "Slide the clip", body: "Drag the 30-second window to the best part." },
     { title: "Fine-tune fades", body: "Preview and adjust the fade in and out." },
     { title: "Download", body: "Save as MP3 and set it as your ringtone." },
@@ -207,17 +228,22 @@ export const ringtoneMaker: Tool = {
     {
       question: "How long should a ringtone be?",
       answer:
-        "Around 20–30 seconds works best. Android accepts any length, while iPhone ringtones are limited to 40 seconds, so the selection here is capped at 40 seconds.",
+        "Around 20–30 seconds works best. Android accepts any length, but GarageBand on iPhone shortens ringtones to 30 seconds — so the clip starts at 30 seconds here, and can be stretched to 40 for Android.",
     },
     {
-      question: "How do I set the ringtone on Android?",
+      question: "How do I set a custom ringtone on Android or Samsung?",
       answer:
-        "Download the MP3, then open Settings → Sound → Phone ringtone and choose the file from your Downloads folder. Some phones list it under “Add ringtone” or “Custom”.",
+        "Download the MP3, then open Settings → Sound (on Samsung, Sounds and vibration) → Ringtone and choose the file from your Downloads folder. Some phones list it under “Add ringtone”, “My sounds” or a + button.",
     },
     {
-      question: "Can I use it on iPhone?",
+      question: "How do I make a ringtone for iPhone?",
       answer:
-        "Yes. iPhone ringtones have to go through Apple's GarageBand app: download the clip, import it into a GarageBand project on your iPhone, then use Share → Ringtone.",
+        "Make and download the clip here, then open Apple's free GarageBand app on your iPhone, import the clip into a project and tap Share → Ringtone. Keep it to 30 seconds or less, or GarageBand will shorten it for you.",
+    },
+    {
+      question: "Can I make a ringtone from a video?",
+      answer:
+        "Yes. Drop an MP4, MOV or WEBM video saved on your phone or computer and its soundtrack opens here, ready to trim into a ringtone.",
     },
     privacyFaq,
   ],
@@ -227,19 +253,25 @@ export const audioJoiner: Tool = {
   path: "/audio-joiner",
   name: "Audio Joiner",
   tagline: "Merge multiple MP3 or WAV files into one track.",
-  metaTitle: "Audio Joiner — Merge MP3 Files Online Free (No Upload)",
+  metaTitle: "Audio Joiner — Merge MP3 & Combine Audio Files Free",
   description:
-    "Join MP3, WAV, M4A, OGG or FLAC files into one track. Reorder clips, add gaps and fades, then download as MP3 or WAV — free, entirely in your browser.",
+    "Merge MP3 files and combine audio into one track online. Join songs with a gap or crossfade, mix any formats, download MP3 or WAV — free, no upload, no sign-up.",
   keywords: [
     "audio joiner",
-    "merge mp3",
-    "join mp3 files",
-    "combine audio files",
-    "mp3 merger online",
-    "merge songs",
+    "audio joiner online free",
+    "mp3 joiner",
+    "merge mp3 files",
+    "merge audio files",
+    "combine audio files into one",
+    "join mp3 files online",
+    "merge songs online",
+    "mp3 joiner with fade effect",
+    "crossfade songs online",
     "audio merger",
   ],
+  aliases: ["MP3 Joiner", "MP3 Merger", "Audio Merger", "Audio Combiner"],
   badge: "Merge unlimited tracks for free",
+  kicker: "Audio Joiner & MP3 Merger",
   heading: { before: "Join audio files into", highlight: "one seamless track" },
   intro:
     "Drop in your songs, voice notes or podcast segments, put them in order, and export a single file. Nothing is uploaded — it all happens on your device.",
@@ -252,16 +284,16 @@ export const audioJoiner: Tool = {
     },
     privacyFeature,
     {
-      title: "Gaps & fades",
-      body: "Add silence between tracks and a fade in/out across the whole mix.",
+      title: "Gaps or crossfades",
+      body: "Put silence between tracks or crossfade each song into the next, plus a fade in/out across the whole mix.",
       icon: icons.sparkles,
     },
   ],
-  stepsTitle: "How to merge MP3 files online",
+  stepsTitle: "How to merge MP3 files into one",
   steps: [
     { title: "Add your files", body: "Drop several audio files at once." },
     { title: "Set the order", body: "Move tracks up or down, remove extras." },
-    { title: "Choose options", body: "Gap between tracks, fades and format." },
+    { title: "Choose options", body: "A gap or crossfade between tracks, fades and format." },
     { title: "Join & download", body: "Get one merged MP3 or WAV file." },
   ],
   faqs: [
@@ -271,9 +303,19 @@ export const audioJoiner: Tool = {
         "There is no fixed limit. Because merging happens in your browser, the practical limit is your device's memory — a few hours of audio works fine on most computers.",
     },
     {
+      question: "Can I crossfade songs or add a gap between them?",
+      answer:
+        "Yes. Choose Gap to put up to 5 seconds of silence between tracks, or Crossfade to blend each song into the next over up to 10 seconds, like a DJ mix.",
+    },
+    {
       question: "Can I join files with different formats or sample rates?",
       answer:
         "Yes. Every file is decoded and converted to a common sample rate before joining, and mono files are mixed up to stereo when needed.",
+    },
+    {
+      question: "Can I trim the songs before joining them?",
+      answer:
+        "Cut each file to the part you want with the MP3 Cutter first, then add the trimmed files here. Both tools are free, and nothing is uploaded by either.",
     },
     formatsFaq,
     privacyFaq,
@@ -297,34 +339,59 @@ export const audioConverter: Tool = {
   effect: "convert",
   name: "Audio Converter",
   tagline: "Convert WAV, M4A, OGG, FLAC and more to MP3 or WAV.",
-  metaTitle: "Audio Converter — Convert WAV, M4A, FLAC to MP3 Online Free",
+  metaTitle: "Audio Converter — M4A to MP3, WAV to MP3 Online Free",
   description:
-    "Convert WAV, M4A, OGG, AAC, FLAC and WEBM audio to MP3 or WAV for free. Pick your bitrate, convert instantly in your browser — no upload, no signup.",
-  keywords: ["audio converter", "wav to mp3", "m4a to mp3", "flac to mp3", "ogg to mp3", "mp3 to wav", "convert audio online"],
+    "Convert M4A, WAV, FLAC, OGG, AAC and Opus voice notes to MP3 or WAV online. Choose up to 320 kbps — free and instant, with no upload and no sign-up.",
+  keywords: [
+    "audio converter",
+    "convert audio to mp3",
+    "audio to mp3 converter",
+    "m4a to mp3",
+    "wav to mp3",
+    "flac to mp3",
+    "opus to mp3",
+    "ogg to mp3",
+    "aac to mp3",
+    "mp3 to wav",
+    "wav to mp3 320kbps",
+    "convert audio to mp3 online free",
+  ],
+  aliases: ["MP3 Converter", "M4A to MP3 Converter", "WAV to MP3 Converter", "FLAC to MP3 Converter", "Opus to MP3 Converter"],
   badge: "Convert in seconds, no upload",
+  kicker: "Free Audio to MP3 Converter",
   heading: { before: "Convert any audio to", highlight: "MP3 or WAV" },
   intro:
-    "Drop in a WAV, M4A, OGG, AAC or FLAC file and get a clean MP3 or WAV back. Conversion happens on your device, so even large files never get uploaded.",
+    "Drop in an M4A, WAV, FLAC, OGG, AAC or Opus file and get a clean MP3 or WAV back. Conversion happens on your device, so even large files never get uploaded.",
   icon: icons.convert,
   features: [qualityFeature, privacyFeature, freeFeature],
   stepsTitle: "How to convert audio to MP3",
   steps: [
-    { title: "Drop your file", body: "WAV, M4A, OGG, AAC, FLAC or WEBM." },
+    { title: "Drop your file", body: "M4A, WAV, FLAC, OGG, AAC, Opus or WEBM." },
     { title: "Pick a format", body: "MP3 or lossless WAV." },
     { title: "Choose quality", body: "128–320 kbps for MP3." },
     { title: "Download", body: "Your converted file saves instantly." },
   ],
   faqs: [
     {
+      question: "How do I convert M4A to MP3?",
+      answer:
+        "Drop the .m4a file here, leave the format on MP3, pick a bitrate and click Convert & Download. iPhone voice memos and iTunes Store purchases convert fine; songs downloaded from Apple Music are copy-protected and can't be opened.",
+    },
+    {
+      question: "Can I convert WhatsApp voice notes (Opus) to MP3?",
+      answer:
+        "Yes. WhatsApp saves voice notes as .opus files — drop one in and save it as an MP3 that plays on any device. Opus opens in Chrome, Edge, Firefox and Safari 17 or later.",
+    },
+    {
       question: "Which formats can I convert from?",
       answer:
-        "Anything your browser can decode: MP3, WAV, M4A, AAC, OGG, FLAC and WEBM in all modern browsers. Some browsers (like Safari) also open AIFF and CAF.",
+        "Anything your browser can decode: MP3, WAV, M4A, AAC, OGG, Opus, FLAC and WEBM in all modern browsers, plus the soundtrack of MP4 videos. Safari also opens AIFF and CAF.",
     },
     exportFaq,
     {
-      question: "Does converting to MP3 reduce quality?",
+      question: "Can I convert FLAC or WAV to MP3 without losing quality?",
       answer:
-        "MP3 is a compressed format, so a tiny amount of detail is lost. At 256 or 320 kbps the difference is inaudible for most listeners. Choose WAV if you need a lossless copy.",
+        "MP3 is a compressed format, so some detail is always removed — but at 320 kbps the difference is inaudible to almost everyone. Choose WAV if you need a truly lossless copy.",
     },
     privacyFaq,
   ],
@@ -335,11 +402,25 @@ export const videoToMp3: Tool = {
   effect: "video-to-mp3",
   name: "Video to MP3",
   tagline: "Extract the audio track from MP4, MOV or WEBM videos.",
-  metaTitle: "Video to MP3 — Extract Audio from MP4 Video Online Free",
+  metaTitle: "Video to MP3 — MP4 to MP3 & Extract Audio from Video",
   description:
-    "Extract audio from MP4, MOV, WEBM and MKV videos and save it as MP3 or WAV. Free, fast, and private — your video is processed in your browser, never uploaded.",
-  keywords: ["video to mp3", "mp4 to mp3", "extract audio from video", "mov to mp3", "webm to mp3", "video to audio converter"],
+    "Convert MP4 to MP3 and extract audio from MOV, WEBM or MKV videos on PC, Mac, iPhone or Android. Save MP3 up to 320 kbps or WAV — free, nothing uploaded.",
+  keywords: [
+    "video to mp3",
+    "mp4 to mp3",
+    "mp4 to mp3 converter",
+    "video to mp3 converter",
+    "extract audio from video",
+    "extract audio from video online free",
+    "video to audio converter",
+    "extract audio from mp4",
+    "mov to mp3",
+    "webm to mp3",
+    "mkv to mp3",
+  ],
+  aliases: ["MP4 to MP3 Converter", "Video to Audio Converter", "Audio Extractor"],
   badge: "Your video never leaves your device",
+  kicker: "Video to MP3 Converter",
   heading: { before: "Pull the audio out of", highlight: "any video" },
   intro:
     "Turn an MP4, MOV or WEBM into an MP3 in a few seconds — perfect for saving a song, lecture or voice clip from your own recordings.",
@@ -353,7 +434,7 @@ export const videoToMp3: Tool = {
     privacyFeature,
     qualityFeature,
   ],
-  stepsTitle: "How to convert video to MP3",
+  stepsTitle: "How to extract audio from a video",
   steps: [
     { title: "Drop your video", body: "MP4, MOV, WEBM, MKV or M4V." },
     { title: "Wait a moment", body: "The audio track is decoded locally." },
@@ -361,6 +442,16 @@ export const videoToMp3: Tool = {
     { title: "Download", body: "Save the extracted audio." },
   ],
   faqs: [
+    {
+      question: "How do I extract audio from a video on iPhone or Android?",
+      answer:
+        "Open this page in Safari or Chrome, tap the drop area and choose the video from your Photos, Gallery or Files. The soundtrack is pulled out on your phone and saved as an MP3 in your Downloads.",
+    },
+    {
+      question: "Can I keep only part of the video's audio?",
+      answer:
+        "Yes — drop the video into the MP3 Cutter instead, select the part you want and download just that clip as MP3 or WAV.",
+    },
     {
       question: "Is there a file size limit?",
       answer:
@@ -381,11 +472,25 @@ export const volumeBooster: Tool = {
   effect: "volume",
   name: "Volume Booster",
   tagline: "Make quiet MP3s louder — without harsh clipping.",
-  metaTitle: "Volume Booster — Increase MP3 Volume Online Free",
+  metaTitle: "MP3 Volume Booster — Make Audio Louder Online Free",
   description:
-    "Make quiet audio louder online. Boost MP3 volume by up to +20 dB or normalize it automatically, with a built-in limiter to prevent distortion. Free and private.",
-  keywords: ["volume booster", "increase mp3 volume", "make audio louder", "mp3 volume booster", "normalize audio", "audio amplifier online"],
+    "Increase the volume of an MP3 or any audio file online. Boost up to +20 dB or normalize in one click, with a limiter that prevents distortion. Free, no upload.",
+  keywords: [
+    "mp3 volume booster",
+    "volume booster",
+    "increase volume of mp3",
+    "increase volume of mp3 online free",
+    "make audio louder",
+    "make audio louder online",
+    "audio volume booster online",
+    "increase mp3 volume without distortion",
+    "mp3 sound booster",
+    "make mp3 louder",
+    "normalize audio online",
+  ],
+  aliases: ["Audio Volume Booster", "MP3 Sound Booster", "Audio Amplifier", "Audio Normalizer"],
   badge: "Up to +20 dB with smart limiting",
+  kicker: "MP3 Volume Booster",
   heading: { before: "Make quiet audio", highlight: "loud and clear" },
   intro:
     "Boost or reduce volume with a single slider, or let us normalize it for you. A soft limiter keeps peaks smooth so louder doesn't mean distorted.",
@@ -403,7 +508,7 @@ export const volumeBooster: Tool = {
     },
     privacyFeature,
   ],
-  stepsTitle: "How to increase MP3 volume",
+  stepsTitle: "How to increase the volume of an MP3",
   steps: [
     { title: "Drop your file", body: "Any MP3, WAV, M4A or other audio." },
     { title: "Set the boost", body: "Drag the slider or turn on normalize." },
@@ -417,9 +522,19 @@ export const volumeBooster: Tool = {
         "Up to +20 dB, which is about 10× the amplitude. For most recordings +6 to +10 dB is plenty; beyond that, the limiter starts to audibly squash loud parts.",
     },
     {
+      question: "How do I make audio louder without distortion?",
+      answer:
+        "Turn on “Normalize instead”: it raises the level only until the loudest peak reaches the maximum, so nothing clips. If you need more, boost by hand — the built-in soft limiter rounds off peaks instead of hard-clipping them, which keeps +6 to +10 dB boosts clean.",
+    },
+    {
       question: "What does normalize do?",
       answer:
         "Normalize finds the loudest moment in your file and raises the whole track until that peak sits just below the maximum level, so it gets as loud as possible without clipping.",
+    },
+    {
+      question: "Can I boost the audio of a video?",
+      answer:
+        "You can drop an MP4 or other video here and save its soundtrack, made louder, as an MP3 or WAV. The tool exports audio only, not a new video.",
     },
     {
       question: "Can I make audio quieter too?",
@@ -434,10 +549,24 @@ export const speedChanger: Tool = {
   effect: "speed",
   name: "Audio Speed Changer",
   tagline: "Speed up or slow down audio, with or without changing pitch.",
-  metaTitle: "Change Audio Speed — Speed Up or Slow Down MP3 Online Free",
+  metaTitle: "Speed Up or Slow Down Audio Without Changing Pitch",
   description:
-    "Speed up or slow down any MP3 or audio file from 0.5× to 2× — keep the original pitch or change it tape-style. Free, private and processed in your browser.",
-  keywords: ["change audio speed", "speed up audio", "slow down mp3", "audio speed changer", "speed up song", "slowed audio", "nightcore maker"],
+    "Change audio speed online from 0.5× to 2×. Speed up a song or slow down audio without changing pitch, or make sped-up and slowed edits — free, no upload.",
+  keywords: [
+    "speed up audio",
+    "slow down audio",
+    "change audio speed",
+    "audio speed changer",
+    "change audio speed without changing pitch",
+    "speed up song",
+    "slow down song",
+    "speed up audio online",
+    "slow down audio online free",
+    "sped up song maker",
+    "slowed song maker",
+    "nightcore maker",
+  ],
+  aliases: ["Change Audio Speed", "Tempo Changer", "Sped Up Song Maker", "Slowed Song Maker"],
   badge: "0.5× to 2× with pitch lock",
   heading: { before: "Speed up or slow down", highlight: "any audio" },
   intro:
@@ -456,7 +585,7 @@ export const speedChanger: Tool = {
     },
     privacyFeature,
   ],
-  stepsTitle: "How to change audio speed",
+  stepsTitle: "How to speed up or slow down a song",
   steps: [
     { title: "Drop your file", body: "Song, podcast or voice note." },
     { title: "Set the speed", body: "Anywhere from 0.5× to 2×." },
@@ -465,9 +594,14 @@ export const speedChanger: Tool = {
   ],
   faqs: [
     {
-      question: "What's the difference between the two modes?",
+      question: "How do I speed up a song without changing the pitch?",
       answer:
-        "With “Keep original pitch” on, only the tempo changes — voices sound natural, just faster or slower. With it off, the audio is played faster or slower like a tape, so the pitch rises or falls too (the popular sped-up / slowed style).",
+        "Leave “Keep original pitch” on and move the speed slider — only the tempo changes, so voices and instruments stay in their original key. Switch it off and the audio plays faster or slower like a tape, so the pitch rises or falls with the speed.",
+    },
+    {
+      question: "How do I make a sped-up or slowed version of a song?",
+      answer:
+        "Switch “Keep original pitch” off. Around 1.2–1.3× gives the popular sped-up sound with a higher pitch; around 0.8–0.85× gives the deeper, slowed style.",
     },
     {
       question: "Will the quality drop?",
@@ -484,11 +618,26 @@ export const pitchShifter: Tool = {
   effect: "pitch",
   name: "Pitch Shifter",
   tagline: "Change the key of a song without changing its speed.",
-  metaTitle: "Pitch Shifter — Change the Pitch of a Song Online Free",
+  metaTitle: "Pitch Changer — Change Pitch of a Song Online Free",
   description:
-    "Shift the pitch of any song or audio up or down by up to 12 semitones while keeping the original tempo. Free online key changer — no upload, no signup.",
-  keywords: ["pitch shifter", "change pitch of song", "key changer", "transpose audio", "pitch changer online", "change key of song"],
+    "Change the pitch or key of any song online by up to 12 semitones without changing its speed. A free pitch shifter and key changer — no upload, no sign-up.",
+  keywords: [
+    "pitch changer",
+    "pitch changer online",
+    "pitch shifter online",
+    "change pitch of song",
+    "change pitch of song online free",
+    "change key of song",
+    "change key of song online free",
+    "audio pitch changer",
+    "key changer",
+    "transpose song",
+    "change pitch without changing speed",
+    "pitch changer mp3",
+  ],
+  aliases: ["Pitch Changer", "Key Changer", "Song Transposer"],
   badge: "±12 semitones, tempo locked",
+  kicker: "Online Pitch Changer",
   heading: { before: "Change the key of", highlight: "any song" },
   intro:
     "Transpose music to fit your vocal range, or tune a backing track to your instrument. The tempo stays exactly the same.",
@@ -515,13 +664,19 @@ export const pitchShifter: Tool = {
   ],
   faqs: [
     {
-      question: "What is a semitone?",
+      question: "How do I change the key of a song?",
       answer:
-        "A semitone is the smallest step in Western music — one piano key. Moving 12 semitones changes the pitch by a full octave. To go from C to D, shift +2.",
+        "Drop the song, move the semitone control and preview. A semitone is one piano key, so +2 takes a song in C up to D, −3 takes it down to A, and 12 steps is a full octave.",
     },
     {
-      question: "Does it change the speed?",
-      answer: "No. The pitch is shifted using time-stretching and resampling, so the song keeps its original length and tempo.",
+      question: "Can I change the pitch without changing the speed?",
+      answer:
+        "Yes — that's exactly what this tool does. The pitch is shifted with time-stretching and resampling, so the song keeps its original length and tempo. To change both together, use the Audio Speed Changer with “Keep original pitch” off.",
+    },
+    {
+      question: "Will changing the pitch lower the quality?",
+      answer:
+        "Shifts of one to three semitones sound natural. Bigger shifts are audible as processing — a voice moved far up or down starts to sound thin or robotic — so preview before you download.",
     },
     exportFaq,
     privacyFaq,
@@ -533,11 +688,24 @@ export const silenceRemover: Tool = {
   effect: "silence",
   name: "Silence Remover",
   tagline: "Cut long pauses out of recordings automatically.",
-  metaTitle: "Remove Silence from Audio — Auto Cut Pauses Online Free",
+  metaTitle: "Silence Remover — Remove Silence from Audio Free",
   description:
-    "Automatically remove silence and long pauses from podcasts, lectures and voice recordings. Adjustable threshold, smooth joins, free and processed in your browser.",
-  keywords: ["remove silence from audio", "silence remover", "cut pauses audio", "trim silence mp3", "remove dead air", "podcast silence remover"],
+    "Remove silence from audio online: cut long pauses and dead air from podcasts, lectures and voice recordings automatically, with an adjustable threshold. Free.",
+  keywords: [
+    "remove silence from audio",
+    "remove silence from audio online free",
+    "silence remover",
+    "silence remover online",
+    "remove pauses from audio",
+    "remove silence from voice recording",
+    "cut silence from mp3",
+    "trim silence from audio",
+    "remove dead air from audio",
+    "podcast silence remover",
+  ],
+  aliases: ["Remove Silence from Audio", "Pause Remover", "Dead Air Remover"],
   badge: "Tighten recordings automatically",
+  kicker: "Free Silence Remover",
   heading: { before: "Remove silence and", highlight: "dead air" },
   intro:
     "Tighten podcasts, lectures and voice notes by cutting out long pauses automatically. Tune the threshold, preview the result, and download.",
@@ -583,11 +751,24 @@ export const fadeTool: Tool = {
   effect: "fade",
   name: "Fade In & Fade Out",
   tagline: "Add smooth fade in and fade out to any track.",
-  metaTitle: "Fade In & Fade Out Audio Online — Free MP3 Fader",
+  metaTitle: "Fade In Fade Out Audio Online — Add Fade to MP3 Free",
   description:
-    "Add a smooth fade in and fade out to MP3, WAV and other audio files — up to 20 seconds each. Free, instant, and processed privately in your browser.",
-  keywords: ["fade in fade out", "fade audio online", "mp3 fade out", "add fade to mp3", "audio fader", "fade out song"],
+    "Add a fade in and fade out to any MP3 or song online, up to 20 seconds each, so it starts and ends smoothly. Free audio fader — no upload, no sign-up.",
+  keywords: [
+    "fade in fade out audio online",
+    "fade in fade out",
+    "add fade to mp3",
+    "add fade out to mp3 online",
+    "add fade in to mp3 online",
+    "fade out audio online free",
+    "fade in audio online",
+    "fade out song",
+    "fade in fade out audio editor",
+    "mp3 fader",
+  ],
+  aliases: ["Audio Fader", "MP3 Fader", "Fade Out Song Tool"],
   badge: "Up to 20-second fades",
+  kicker: "Fade In & Fade Out Audio",
   heading: { before: "Add smooth fades to", highlight: "any track" },
   intro:
     "Ease your audio in and out instead of starting or stopping abruptly — ideal for ringtones, intros, background music and mixes.",
@@ -601,7 +782,7 @@ export const fadeTool: Tool = {
     privacyFeature,
     qualityFeature,
   ],
-  stepsTitle: "How to add fade in and fade out",
+  stepsTitle: "How to fade in and fade out a song",
   steps: [
     { title: "Drop your file", body: "MP3, WAV, M4A or other audio." },
     { title: "Set the fades", body: "Choose fade in and fade out length." },
@@ -609,6 +790,11 @@ export const fadeTool: Tool = {
     { title: "Download", body: "Save your faded track." },
   ],
   faqs: [
+    {
+      question: "How do I fade out the end of a song?",
+      answer:
+        "Set the fade in to 0 and the fade out to the length you want — 3–5 seconds is typical for music — then download. Only the last few seconds get gradually quieter; the rest of the song is untouched.",
+    },
     {
       question: "How long should a fade be?",
       answer:
@@ -629,11 +815,25 @@ export const reverseAudio: Tool = {
   effect: "reverse",
   name: "Reverse Audio",
   tagline: "Play any song or voice clip backwards.",
-  metaTitle: "Reverse Audio — Play MP3 Backwards Online Free",
+  metaTitle: "Reverse Audio Online — Play a Song Backwards Free",
   description:
-    "Reverse any song, voice note or sound effect and play it backwards. Free online audio reverser — preview instantly and download as MP3 or WAV, no upload.",
-  keywords: ["reverse audio", "play audio backwards", "reverse mp3", "reverse song", "backwards audio", "audio reverser"],
+    "Reverse audio online and play any song, voice note or sound backwards. Preview instantly, then download MP3 or WAV — a free audio reverser with no upload.",
+  keywords: [
+    "reverse audio",
+    "reverse audio online",
+    "reverse song",
+    "reverse song online",
+    "play song backwards",
+    "play audio backwards online",
+    "audio reverser",
+    "audio reverser online free",
+    "reverse mp3",
+    "reverse voice recording",
+    "reverse audio challenge",
+  ],
+  aliases: ["Audio Reverser", "Song Reverser", "Backwards Audio Player"],
   badge: "Instant reverse, no upload",
+  kicker: "Free Audio Reverser",
   heading: { before: "Play any audio", highlight: "backwards" },
   intro:
     "Uncover hidden messages, create reverse-reverb effects, or just have fun with your voice. Drop a file and hear it backwards in a second.",
@@ -659,6 +859,11 @@ export const reverseAudio: Tool = {
       question: "Can I reverse only part of a song?",
       answer: "Cut the part you want with the MP3 Cutter first, then reverse that clip here.",
     },
+    {
+      question: "How do I do the reverse singing challenge?",
+      answer:
+        "Reverse a short clip of a song here and learn to sing what you hear. Record yourself singing it with the Voice Recorder, download the take, then reverse it here too — your backwards singing comes out forwards.",
+    },
     exportFaq,
     privacyFaq,
   ],
@@ -668,11 +873,25 @@ export const voiceRecorder: Tool = {
   path: "/voice-recorder",
   name: "Voice Recorder",
   tagline: "Record your voice in the browser and save it as MP3.",
-  metaTitle: "Online Voice Recorder — Record Audio & Save as MP3 Free",
+  metaTitle: "Online Voice Recorder — Record Audio to MP3 Free",
   description:
-    "Record your voice or any sound from your microphone directly in the browser, then download it as MP3 or WAV. Free, no signup, and recordings stay on your device.",
-  keywords: ["online voice recorder", "record audio online", "voice recorder mp3", "microphone recorder", "record voice online free"],
+    "Record your voice online and download it as MP3 or WAV. Built-in noise suppression, a Music mode for singing, pause and resume — free, no sign-up.",
+  keywords: [
+    "online voice recorder",
+    "voice recorder online free",
+    "voice recorder online free mp3",
+    "record audio online",
+    "record audio online and download",
+    "online audio recorder",
+    "online mic recorder",
+    "voice recorder online with noise cancellation",
+    "voice recorder online for singing",
+    "record voice online free",
+    "mp3 voice recorder",
+  ],
+  aliases: ["Online Audio Recorder", "Mic Recorder", "MP3 Voice Recorder"],
   badge: "Recordings stay on your device",
+  kicker: "Free Online Voice Recorder",
   heading: { before: "Record your voice,", highlight: "save as MP3" },
   intro:
     "Click the mic, speak, and download a clean MP3 or WAV. No app to install, and your recording is never uploaded.",
@@ -686,7 +905,7 @@ export const voiceRecorder: Tool = {
     privacyFeature,
     qualityFeature,
   ],
-  stepsTitle: "How to record your voice online",
+  stepsTitle: "How to record audio on a laptop or phone",
   steps: [
     { title: "Click the mic", body: "Allow microphone access when asked." },
     { title: "Record", body: "Speak, sing or play — watch the meter." },
@@ -698,6 +917,16 @@ export const voiceRecorder: Tool = {
       question: "Why isn't my microphone working?",
       answer:
         "Your browser asks for permission the first time. If you blocked it, click the camera/mic icon in the address bar, allow the microphone, and reload the page.",
+    },
+    {
+      question: "Does it reduce background noise?",
+      answer:
+        "Yes. By default the browser's noise suppression, echo cancellation and automatic volume are on, which suits speech. For singing or instruments, switch on Music mode — it turns them off so the recording keeps its full sound.",
+    },
+    {
+      question: "How do I record audio on a laptop?",
+      answer:
+        "Open this page in Chrome, Edge, Firefox or Safari on Windows, Mac or Linux, click the mic, allow access and start talking. Your laptop's built-in microphone works, and so does a headset or USB mic.",
     },
     {
       question: "Is there a time limit?",
@@ -712,18 +941,22 @@ export const addAudioToSong: Tool = {
   path: "/add-audio-to-song",
   name: "Add Audio to Song",
   tagline: "Insert a clip, voice-over or sound effect anywhere in a song.",
-  metaTitle: "Add Audio to a Song at Any Point — Insert or Overlay Online Free",
+  metaTitle: "Add Audio to a Song Online — Voice & Sound Effects",
   description:
-    "Insert audio into the middle of any song, or mix a voice-over or sound effect on top at the exact second you choose — free, with no upload.",
+    "Add audio to a song online: insert a clip in the middle, or mix a voice-over or sound effect on top at the exact second, with optional ducking. Free, no upload.",
   keywords: [
     "add audio to song",
+    "add audio to song online",
     "insert audio into mp3",
     "add voice to song",
-    "add sound effect to audio",
-    "mix two audio files",
+    "add voiceover to song",
+    "add sound effects to audio online free",
+    "add sound effect to song",
+    "mix two songs together online free",
     "overlay audio online",
-    "add voice over to music",
+    "mix two audio files",
   ],
+  aliases: ["Audio Inserter", "Voice-over Mixer", "Sound Effect Adder"],
   badge: "Insert or overlay at any second",
   heading: { before: "Add audio into", highlight: "the middle of any song" },
   intro:
@@ -756,6 +989,16 @@ export const addAudioToSong: Tool = {
         "Insert splits the song at your chosen point, plays your clip, then continues the song — the result gets longer. Mix on top plays your clip over the song at that point, like a voice-over or sound effect, so the length stays the same (unless the clip runs past the end).",
     },
     {
+      question: "How do I add my voice to a song?",
+      answer:
+        "Drop the song, pick the spot on its waveform, add your voice recording as the clip and choose Mix on top. “Lower the song underneath” dips the music by 10 dB while your clip plays, so your voice stays clear. Need a recording first? Make one with the Voice Recorder.",
+    },
+    {
+      question: "Can I mix two songs together?",
+      answer:
+        "Yes — choose Mix on top and switch off “Lower the song underneath”, and the second track plays over the first from the point you pick. To blend one song into the next instead, use the Audio Joiner's crossfade.",
+    },
+    {
       question: "How do I choose the exact position?",
       answer:
         "Click anywhere on the waveform, drag the pink marker, or use the ±0.1s, ±1s and ±5s buttons to fine-tune. “Hear 3s before the point” plays the lead-up so you can check the timing.",
@@ -773,22 +1016,26 @@ export const autoEnhance: Tool = {
   path: "/auto-enhance",
   name: "Auto Enhance",
   tagline: "Turn a home recording into a finished, radio-ready song.",
-  metaTitle: "Auto Enhance Audio — Make Your Vocal Recording Sound Professional",
+  metaTitle: "Audio Enhancer Online — Make Vocals Sound Better",
   description:
-    "Turn a vocal-over-backing-track recording into a finished master. Measures loudness, tone and noise, fixes what needs it, then adds warmth, sheen and room.",
+    "Enhance audio quality online. It measures your recording, quiets noisy gaps, balances tone and loudness, and gives vocals a polished, finished sound.",
+  // No "AI" phrasing: the enhancer is measured DSP, and saying otherwise would mislead
   keywords: [
-    "auto enhance audio",
-    "online audio mastering",
-    "enhance song quality",
+    "audio enhancer",
+    "audio enhancer online free",
+    "enhance audio quality",
+    "improve audio quality online",
+    "make vocals sound better",
+    "make voice sound better",
     "improve vocal recording",
-    "ai audio enhancer",
+    "online audio mastering",
     "master a song online",
-    "audio enhancer free",
     "clean up vocal recording",
     "make my voice sound professional",
-    "studio vocal effect online",
   ],
+  aliases: ["Audio Enhancer", "Vocal Enhancer", "Online Audio Mastering"],
   badge: "Premium · analysed on your device",
+  kicker: "Automatic Audio Enhancer",
   heading: { before: "Make your recording", highlight: "sound like a record" },
   intro:
     "Drop in a song you sang over a backing track. We measure the loudness, dynamics, tonal balance, noise floor and sibilance, build a mastering chain for that specific recording, then finish it the way a playback vocal is finished — saturated, doubled and sitting in a plate room. Every decision is shown to you.",
@@ -806,7 +1053,7 @@ export const autoEnhance: Tool = {
     },
     privacyFeature,
   ],
-  stepsTitle: "How to auto-enhance a song",
+  stepsTitle: "How to enhance audio quality",
   steps: [
     { title: "Drop your recording", body: "MP3, WAV, M4A, FLAC — vocal, instrumental or a full mix." },
     { title: "Read the analysis", body: "See the loudness, tonal balance and what we found." },

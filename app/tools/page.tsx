@@ -4,11 +4,22 @@ import { contentPageJsonLd, itemListNode } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/site";
 import { tools } from "@/lib/tools";
 
-const title = "All Free Online Audio Tools";
+// Targets the "suite" searches: "audio editor online free no sign up", "mp3 editor online", "edit mp3 online"
+const title = "Free Online Audio Editor & MP3 Tools — No Sign-up";
 const description =
-  "Every SnipAudio tool in one place: cut MP3s, make ringtones, join audio files and more — free, no signup, and processed entirely in your browser.";
+  "Edit MP3s online with free tools: cut, join, convert, change speed or pitch, boost volume, remove silence, reverse and record audio — nothing is uploaded.";
+const keywords = [
+  "audio editor online free",
+  "audio editor online free no sign up",
+  "mp3 editor online",
+  "edit mp3 online",
+  "online audio tools",
+  "free audio editor",
+  "mp3 cutter and joiner",
+  "audio editor no download",
+];
 
-export const metadata = pageMetadata({ title, description, path: "/tools" });
+export const metadata = pageMetadata({ title, description, path: "/tools", keywords });
 
 const ToolsPage = () => {
   return (
@@ -24,6 +35,10 @@ const ToolsPage = () => {
       />
       <div className="text-center">
         <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 sm:text-5xl dark:text-white">
+          <span className="mb-3 block text-sm font-semibold tracking-[0.18em] text-violet-700 uppercase sm:text-base dark:text-violet-300">
+            Free Online Audio Editor
+          </span>
+          <span className="sr-only">: </span>
           Every audio tool you need, <span className="text-gradient">free</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-zinc-600 dark:text-zinc-400">

@@ -9,6 +9,9 @@ import { tools, type Tool } from "@/lib/tools";
 
 const toolUrl = (tool: Tool) => `${siteConfig.url}${tool.path === "/" ? "" : tool.path}`;
 
+/** "Also known as: …" — lets an answer engine match "audio trimmer" or "song cutter" to the right tool. */
+const alsoKnownAs = (tool: Tool) => (tool.aliases?.length ? ` Also known as: ${tool.aliases.join(", ")}.` : "");
+
 const keyFacts = [
   "Runs entirely in the browser with the Web Audio API — audio files are never uploaded to a server.",
   "Free, with no signup, no watermark and no file-count limits.",
@@ -37,7 +40,7 @@ export const buildLlmsTxt = () =>
     "",
     "## Tools",
     "",
-    ...tools.map((tool) => `- [${tool.name}](${toolUrl(tool)}): ${tool.description}`),
+    ...tools.map((tool) => `- [${tool.name}](${toolUrl(tool)}): ${tool.description}${alsoKnownAs(tool)}`),
     "",
     "## Site",
     "",
@@ -57,7 +60,7 @@ const toolSection = (tool: Tool) =>
     "",
     `URL: ${toolUrl(tool)}`,
     "",
-    tool.description,
+    `${tool.description}${alsoKnownAs(tool)}`,
     "",
     tool.intro,
     "",
