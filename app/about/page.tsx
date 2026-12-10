@@ -1,16 +1,21 @@
 // import Link from "next/link";
+import JsonLd from "@/components/seo/JsonLd";
+import { contentPageJsonLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/site";
+
+const description =
+  "Learn how SnipAudio's free, browser-based MP3 cutter trims audio privately on your own device — no uploads, no signup, no watermark.";
 
 export const metadata = pageMetadata({
   title: "About",
-  description:
-    "Learn how SnipAudio's free, browser-based MP3 cutter trims audio privately on your own device — no uploads, no signup, no watermark.",
+  description,
   path: "/about",
 });
 
 const AboutPage = () => {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-14 leading-relaxed sm:px-6">
+      <JsonLd data={contentPageJsonLd({ path: "/about", name: "About SnipAudio", description, type: "AboutPage" })} />
       <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white">About SnipAudio</h1>
       <p className="text-zinc-600 dark:text-zinc-300">
         SnipAudio is a free, browser-based audio cutter built for anyone who

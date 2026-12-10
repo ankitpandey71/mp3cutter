@@ -4,5 +4,10 @@ export const dynamic = "force-static";
 
 export const GET = () =>
   new Response(buildLlmsFullTxt(), {
-    headers: { "Content-Type": "text/plain; charset=utf-8" },
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      // Meant for AI crawlers to read, not to rank as a page in search results
+      "X-Robots-Tag": "noindex",
+      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+    },
   });

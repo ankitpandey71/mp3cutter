@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import AdSlot from "@/components/ads/AdSlot";
-import { siteConfig } from "@/lib/site";
+import AdSlot, { adsEnabled } from "@/components/ads/AdSlot";
+import JsonLd from "@/components/seo/JsonLd";
+import { toolPageJsonLd } from "@/lib/jsonld";
 import { tools, type Tool } from "@/lib/tools";
 
 interface ToolPageShellProps {
@@ -10,94 +11,33 @@ interface ToolPageShellProps {
 }
 
 const ToolIcon = ({ path, className = "h-5 w-5" }: { path: string; className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className={className}>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden className={className}>
     <path strokeLinecap="round" strokeLinejoin="round" d={path} />
   </svg>
 );
-
-const buildJsonLd = (tool: Tool) => {
-  const url = `${siteConfig.url}${tool.path === "/" ? "" : tool.path}`;
-  const isHome = tool.path === "/";
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      ...(isHome
-        ? [
-            {
-              "@type": "WebSite",
-              "@id": `${siteConfig.url}/#website`,
-              name: siteConfig.name,
-              url: siteConfig.url,
-              description: siteConfig.description,
-              inLanguage: "en",
-              publisher: { "@id": `${siteConfig.url}/#organization` },
-            },
-            {
-              "@type": "Organization",
-              "@id": `${siteConfig.url}/#organization`,
-              name: siteConfig.name,
-              url: siteConfig.url,
-              // 512x512 PNG rendered by app/icon.tsx; Google wants >=112x112
-              logo: {
-                "@type": "ImageObject",
-                url: `${siteConfig.url}/icon`,
-                width: 512,
-                height: 512,
-              },
-            },
-          ]
-        : [
-            {
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: siteConfig.name, item: siteConfig.url },
-                { "@type": "ListItem", position: 2, name: tool.name, item: url },
-              ],
-            },
-          ]),
-      {
-        "@type": "WebApplication",
-        name: isHome ? siteConfig.name : `${tool.name} — ${siteConfig.name}`,
-        url,
-        description: tool.description,
-        applicationCategory: "MultimediaApplication",
-        operatingSystem: "Any (runs in a web browser)",
-        browserRequirements: "Requires JavaScript and the Web Audio API",
-        isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        featureList: tool.features.map((f) => f.title),
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: tool.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: { "@type": "Answer", text: faq.answer },
-        })),
-      },
-    ],
-  };
-};
 
 const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
   const relatedTools = tools.filter((t) => t.path !== tool.path);
 
   return (
     <div className="flex flex-1 flex-col items-center gap-16 px-4 pt-14 pb-10 sm:px-6 sm:pt-20">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd(tool)).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={toolPageJsonLd(tool)} />
 
       <div className="animate-float-up max-w-3xl text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-700 dark:text-violet-300">
-          <span className="relative flex h-2 w-2">
+          <span aria-hidden className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-60" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-violet-500" />
           </span>
           {tool.badge}
         </span>
+        {/* The kicker carries the search phrase ("Free Online MP3 Cutter") into the h1
+            without changing the headline's look */}
         <h1 className="mt-6 text-4xl font-semibold tracking-tight text-zinc-900 sm:text-6xl dark:text-white">
+          <span className="mb-3 block text-sm font-semibold tracking-[0.18em] text-violet-700 uppercase sm:text-base dark:text-violet-300">
+            {tool.kicker ?? tool.name}
+          </span>
+          <span className="sr-only">: </span>
           {tool.heading.before} <span className="text-gradient">{tool.heading.highlight}</span>
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
@@ -119,12 +59,14 @@ const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
         ))}
       </section>
 
-      <div className="w-full max-w-5xl">
-        <AdSlot slot={`${tool.path === "/" ? "home" : tool.path.slice(1)}-footer`} />
-      </div>
+      {adsEnabled && (
+        <div className="w-full max-w-5xl">
+          <AdSlot slot={`${tool.path === "/" ? "home" : tool.path.slice(1)}-footer`} />
+        </div>
+      )}
 
-      <section className="w-full max-w-5xl">
-        <h2 className="text-center text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+      <section id="how-to" className="w-full max-w-5xl scroll-mt-24" aria-labelledby="how-to-heading">
+        <h2 id="how-to-heading" className="text-center text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
           {tool.stepsTitle}
         </h2>
         <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -140,7 +82,7 @@ const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
         </ol>
       </section>
 
-      <section className="w-full max-w-3xl" aria-labelledby="faq-heading">
+      <section id="faq" className="w-full max-w-3xl scroll-mt-24" aria-labelledby="faq-heading">
         <h2 id="faq-heading" className="text-center text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
           Frequently asked questions
         </h2>
@@ -149,7 +91,7 @@ const ToolPageShell = ({ tool, children }: ToolPageShellProps) => {
             <details key={faq.question} className="glass-card group rounded-2xl! px-5 py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-zinc-900 dark:text-white [&::-webkit-details-marker]:hidden">
                 <h3>{faq.question}</h3>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4 shrink-0 text-zinc-400 transition group-open:rotate-45">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden className="h-4 w-4 shrink-0 text-zinc-400 transition group-open:rotate-45">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
               </summary>
@@ -184,7 +126,7 @@ export const ToolCard = ({ tool }: { tool: Tool }) => (
     <span className="min-w-0">
       <span className="flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-white">
         {tool.name}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-violet-500">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-violet-500">
           <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
         </svg>
       </span>

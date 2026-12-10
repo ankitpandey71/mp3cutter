@@ -3,7 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { siteConfig } from "@/lib/site";
+import DropGuard from "@/components/layout/DropGuard";
+import { siteConfig, siteVerification } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   keywords: siteConfig.keywords,
   applicationName: siteConfig.name,
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
   category: "multimedia",
   alternates: { canonical: "/" },
   openGraph: {
@@ -33,7 +36,7 @@ export const metadata: Metadata = {
     title: siteConfig.title,
     description: siteConfig.description,
     url: "/",
-    locale: "en_US",
+    locale: siteConfig.locale,
   },
   twitter: {
     card: "summary_large_image",
@@ -43,12 +46,18 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+    // Let Google show full snippets and large image previews (also used by AI Overviews)
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
-  formatDetection: { telephone: false },
-  verification: {
-    google: "Wq-5QsEna1XxZSwfjETzVkEiCgRYBynck1HNpthm_jA",
-  },
+  formatDetection: { telephone: false, email: false, address: false },
+  verification: siteVerification(),
+  appleWebApp: { capable: true, title: siteConfig.name, statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
@@ -64,7 +73,7 @@ const GA_MEASUREMENT_ID = "G-NL43JX4VBZ";
 const RootLayout = ({ children }: LayoutProps<"/">) => {
   return (
     <html
-      lang="en"
+      lang={siteConfig.language}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <Script id="gtm-init" strategy="afterInteractive">
@@ -93,8 +102,17 @@ dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});`}
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
+        <a
+          href="#main"
+          className="sr-only z-[60] rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          Skip to content
+        </a>
+        <DropGuard />
         <Navbar />
-        <main className="flex flex-1 flex-col">{children}</main>
+        <main id="main" className="flex flex-1 flex-col">
+          {children}
+        </main>
         <Footer />
       </body>
     </html>

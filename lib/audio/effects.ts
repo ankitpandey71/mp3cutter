@@ -1,4 +1,5 @@
 import { getAudioContext } from "./decode";
+import { resampleChannels } from "./resample";
 
 export type EffectProgress = (fraction: number) => void;
 
@@ -47,15 +48,22 @@ const softLimit = (x: number, threshold = 0.9): number => {
   return Math.sign(x) * (threshold + headroom * Math.tanh((abs - threshold) / headroom));
 };
 
+/** Peak level, normalize lands here: just under full scale, leaving room for MP3 overshoot. */
+export const NORMALIZE_PEAK = 0.98;
+
 export const applyGain = (
   buffer: AudioBuffer,
   gainDb: number,
   { normalize = false, limit = true }: { normalize?: boolean; limit?: boolean } = {}
 ): AudioBuffer => {
   let gain = Math.pow(10, gainDb / 20);
+  // Normalizing can't overshoot by construction, so it bypasses the limiter —
+  // otherwise the soft knee would pull every peak back below the target.
+  let useLimiter = limit;
   if (normalize) {
     const peak = getPeak(buffer);
-    if (peak > 0) gain = 0.98 / peak;
+    gain = peak > 0 ? NORMALIZE_PEAK / peak : 1;
+    useLimiter = false;
   }
   const result = createLike(buffer, buffer.length);
   for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
@@ -63,28 +71,27 @@ export const applyGain = (
     const dst = result.getChannelData(ch);
     for (let i = 0; i < src.length; i++) {
       const v = src[i] * gain;
-      dst[i] = limit ? softLimit(v) : Math.max(-1, Math.min(1, v));
+      dst[i] = useLimiter ? softLimit(v) : Math.max(-1, Math.min(1, v));
     }
   }
   return result;
 };
 
-/** Linear-interpolation resample; rate > 1 plays faster (shorter, higher pitch). */
-export const resampleBuffer = (buffer: AudioBuffer, rate: number): AudioBuffer => {
-  const length = Math.floor(buffer.length / rate);
+/**
+ * Band-limited resample; rate > 1 plays faster (shorter, higher pitch).
+ * See lib/audio/resample for why this isn't linear interpolation.
+ */
+export const resampleBuffer = async (
+  buffer: AudioBuffer,
+  rate: number,
+  onProgress?: EffectProgress
+): Promise<AudioBuffer> => {
+  if (Math.abs(rate - 1) < 1e-6) return buffer;
+  const length = Math.max(1, Math.floor(buffer.length / rate));
+  const channels = Array.from({ length: buffer.numberOfChannels }, (_, ch) => buffer.getChannelData(ch));
+  const resampled = await resampleChannels(channels, rate, length, onProgress);
   const result = createLike(buffer, length);
-  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-    const src = buffer.getChannelData(ch);
-    const dst = result.getChannelData(ch);
-    for (let i = 0; i < length; i++) {
-      const pos = i * rate;
-      const idx = Math.floor(pos);
-      const frac = pos - idx;
-      const a = src[idx] ?? 0;
-      const b = src[idx + 1] ?? a;
-      dst[i] = a + (b - a) * frac;
-    }
-  }
+  resampled.forEach((data, ch) => result.getChannelData(ch).set(data.subarray(0, length)));
   return result;
 };
 
@@ -173,7 +180,7 @@ export const changeSpeed = async (
   keepPitch: boolean,
   onProgress?: EffectProgress
 ): Promise<AudioBuffer> =>
-  keepPitch ? timeStretch(buffer, speed, onProgress) : resampleBuffer(buffer, speed);
+  keepPitch ? timeStretch(buffer, speed, onProgress) : resampleBuffer(buffer, speed, onProgress);
 
 /** Shifts pitch by semitones while keeping the original duration. */
 export const shiftPitch = async (
@@ -183,8 +190,22 @@ export const shiftPitch = async (
 ): Promise<AudioBuffer> => {
   if (semitones === 0) return buffer;
   const factor = Math.pow(2, semitones / 12);
-  const stretched = await timeStretch(buffer, 1 / factor, onProgress);
-  return resampleBuffer(stretched, factor);
+  const stretched = await timeStretch(buffer, 1 / factor, (p) => onProgress?.(p * 0.6));
+  return resampleBuffer(stretched, factor, (p) => onProgress?.(0.6 + p * 0.4));
+};
+
+/** Level of the loudest 10 ms window, in dBFS — tells "all silence" apart from "no pauses". */
+export const loudestWindowDb = (buffer: AudioBuffer): number => {
+  const windowSize = Math.max(1, Math.floor(buffer.sampleRate * 0.01));
+  const mono = mixToMono(buffer);
+  let loudest = 0;
+  for (let start = 0; start < mono.length; start += windowSize) {
+    const end = Math.min(mono.length, start + windowSize);
+    let sum = 0;
+    for (let i = start; i < end; i++) sum += mono[i] * mono[i];
+    loudest = Math.max(loudest, sum / Math.max(1, end - start));
+  }
+  return 10 * Math.log10(Math.max(loudest, 1e-12));
 };
 
 /**
@@ -294,7 +315,11 @@ export const insertAudio = (
       const c = clipCh(ch);
       const out = result.getChannelData(ch);
       out.set(s.subarray(0, at), 0);
-      for (let i = 0; i < c.length; i++) out[at + i] = c[i] * clipGain;
+      // Only a boosted clip can exceed full scale; the song itself is copied untouched
+      for (let i = 0; i < c.length; i++) {
+        const v = c[i] * clipGain;
+        out[at + i] = clipGain > 1 ? softLimit(v) : v;
+      }
       out.set(s.subarray(at), at + clip.length);
 
       // 10 ms ramps on both sides of each join to avoid clicks
@@ -312,7 +337,6 @@ export const insertAudio = (
         fadeOut(at + clip.length);
         fadeIn(at + clip.length);
       }
-      for (let i = 0; i < out.length; i++) out[i] = softLimit(out[i]);
     }
     return result;
   }
@@ -337,8 +361,8 @@ export const insertAudio = (
         else if (i >= clipEnd && i < clipEnd + duckRamp) amount = 1 - (i - clipEnd) / duckRamp;
         songSample *= 1 - amount * (1 - duckGain);
       }
-      const clipSample = i >= at && i < clipEnd ? c[i - at] * clipGain : 0;
-      out[i] = softLimit(songSample + clipSample);
+      // Limit only where the two signals are summed; elsewhere the song is untouched
+      out[i] = i >= at && i < clipEnd ? softLimit(songSample + c[i - at] * clipGain) : songSample;
     }
   }
   return result;

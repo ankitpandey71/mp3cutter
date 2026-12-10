@@ -1,7 +1,8 @@
-import type { MediaKind } from "@/components/cutter/FileDropzone";
+import type { MediaKind } from "@/lib/audio/formats";
 import {
   applyGain,
   changeSpeed,
+  loudestWindowDb,
   removeSilence,
   reverseBuffer,
   shiftPitch,
@@ -57,7 +58,9 @@ export interface EffectConfig {
   fileSuffix: string;
   fades?: { fadeIn: number; fadeOut: number; limit: number };
   /** One-line result summary shown under the preview */
-  describe?: (input: AudioBuffer, output: AudioBuffer) => string;
+  describe?: (input: AudioBuffer, output: AudioBuffer, settings: EffectSettings) => string;
+  /** Output length before processing has run, when the settings alone decide it */
+  expectedDuration?: (inputDuration: number, settings: EffectSettings) => number;
 }
 
 const signed = (value: number, digits = 0): string =>
@@ -129,6 +132,7 @@ export const effectConfigs: Record<EffectId, EffectConfig> = {
     fileSuffix: "speed",
     describe: (input, output) =>
       `Length ${formatTime(input.duration)} → ${formatTime(output.duration)}`,
+    expectedDuration: (duration, s) => duration / (s.speed as number),
   },
   pitch: {
     kind: "audio",
@@ -186,11 +190,15 @@ export const effectConfigs: Record<EffectId, EffectConfig> = {
       removeSilence(buffer, s.thresholdDb as number, s.minSilence as number, s.padding as number),
     actionLabel: "Remove & Download",
     fileSuffix: "trimmed",
-    describe: (input, output) => {
+    describe: (input, output, s) => {
       const removed = Math.max(0, input.duration - output.duration);
-      return removed < 0.05
-        ? "No silence found at this threshold — try raising it."
-        : `Removed ${removed.toFixed(1)}s of silence (${Math.round((removed / input.duration) * 100)}%)`;
+      if (removed >= 0.05) {
+        return `Removed ${removed.toFixed(1)}s of silence (${Math.round((removed / input.duration) * 100)}%)`;
+      }
+      // Nothing cut can mean "no pauses" — or that the whole file sits under the threshold
+      return loudestWindowDb(input) < (s.thresholdDb as number)
+        ? "The whole recording is quieter than the threshold, so nothing was removed — lower it."
+        : "No silence found at this threshold — try raising it.";
     },
   },
   fade: {

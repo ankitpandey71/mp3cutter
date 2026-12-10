@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
 import AdSlot from "@/components/ads/AdSlot";
+import AudioPreview from "@/components/ui/AudioPreview";
+import ErrorBanner from "@/components/ui/ErrorBanner";
+import ReplaceFileDrop from "@/components/ui/ReplaceFileDrop";
 import ExportPanel from "@/components/cutter/ExportPanel";
 import FileDropzone from "@/components/cutter/FileDropzone";
 import FileInfoCard from "@/components/cutter/FileInfoCard";
@@ -23,8 +26,9 @@ import {
   type EnhancePlan,
   type VocalCharacter,
 } from "@/lib/audio/enhance";
+import { useObjectUrls } from "@/lib/hooks/useObjectUrls";
 import { FREE_PREVIEW_SECONDS, usePremium } from "@/lib/premium";
-import { baseName, downloadBlob } from "@/lib/utils/download";
+import { downloadBlob, outputFileName } from "@/lib/utils/download";
 
 const INTENTS: { value: EnhanceIntent; label: string; hint: string }[] = [
   { value: "auto", label: "Auto-detect", hint: "Let the analysis decide" },
@@ -118,18 +122,32 @@ const AudioEnhancer = () => {
   const [exportProgress, setExportProgress] = useState(0);
   const [showGate, setShowGate] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const urlsRef = useRef<string[]>([]);
+  const urls = useObjectUrls();
+  const renderedUrlRef = useRef<string | null>(null);
+  const originalUrlRef = useRef<string | null>(null);
+  /** Bumped by every new file and reset; late decodes and renders check it */
+  const generationRef = useRef(0);
+  /** Bumped by every render, so only the newest one updates the screen */
+  const renderRef = useRef(0);
 
-  useEffect(() => {
-    const urls = urlsRef.current;
-    return () => urls.forEach((url) => URL.revokeObjectURL(url));
-  }, []);
+  /** Swaps the rendered preview, releasing the previous one's audio from memory. */
+  const showRendered = useCallback(
+    (next: RenderedPreview | null) => {
+      urls.revoke(renderedUrlRef.current);
+      renderedUrlRef.current = next?.url ?? null;
+      setRendered(next);
+    },
+    [urls]
+  );
 
-  const trackUrl = useCallback((blob: Blob): string => {
-    const url = URL.createObjectURL(blob);
-    urlsRef.current.push(url);
-    return url;
-  }, []);
+  const showOriginal = useCallback(
+    (url: string | null) => {
+      urls.revoke(originalUrlRef.current);
+      originalUrlRef.current = url;
+      setOriginalUrl(url);
+    },
+    [urls]
+  );
 
   const plan = useMemo(
     () => (analysis ? planEnhancement(analysis, options) : null),
@@ -143,47 +161,70 @@ const AudioEnhancer = () => {
   /** Renders the enhanced audio. Free visitors get the opening 30 seconds. */
   const renderPreview = useCallback(
     async (source: AudioBuffer, measured: AudioAnalysis, activePlan: EnhancePlan) => {
+      const generation = generationRef.current;
+      const renderId = ++renderRef.current;
+      const isCurrent = (): boolean =>
+        renderId === renderRef.current && generation === generationRef.current;
       setStage("rendering");
       setStageProgress(0);
       try {
         const full = isPremium || source.duration <= FREE_PREVIEW_SECONDS;
         const input = full ? source : sliceAudioBuffer(source, 0, FREE_PREVIEW_SECONDS);
-        const enhanced = await applyEnhancement(input, activePlan, setStageProgress);
+        const enhanced = await applyEnhancement(input, activePlan, (p) => {
+          if (isCurrent()) setStageProgress(p);
+        });
+        // A newer render (another finish clicked) or a new file supersedes this one
+        if (!isCurrent()) return;
         const report = reportFor(measured, enhanced, activePlan);
-        setRendered({
-          url: trackUrl(encodeWav(enhanced)),
+        showRendered({
+          url: urls.create(encodeWav(enhanced)),
           lufs: report.loudnessLufs,
           shortOfTarget: report.shortOfTarget,
           full,
           signature: JSON.stringify(activePlan),
         });
-      } catch {
-        setError("Something went wrong while enhancing. Try a shorter file or reload the page.");
+      } catch (err) {
+        if (isCurrent()) {
+          setError(
+            decodeErrorMessage(err, "Something went wrong while enhancing. Try a shorter file or reload the page.")
+          );
+        }
       } finally {
-        setStage("idle");
-        setStageProgress(0);
+        if (isCurrent()) {
+          setStage("idle");
+          setStageProgress(0);
+        }
       }
     },
-    [isPremium, trackUrl]
+    [isPremium, showRendered, urls]
   );
 
   const handleFile = useCallback(
     async (selected: File) => {
+      const generation = ++generationRef.current;
+      renderRef.current += 1;
       setError(null);
-      setRendered(null);
+      showRendered(null);
+      // Back to the progress view while the new file is measured
+      setAnalysis(null);
       setStage("decoding");
       setStageProgress(0);
       let decoded: AudioBuffer;
       let measured: AudioAnalysis;
       try {
         decoded = await decodeAudioFile(selected);
+        if (generation !== generationRef.current) return;
         setBuffer(decoded);
         setFile(selected);
-        setOriginalUrl(trackUrl(selected));
+        showOriginal(urls.create(selected));
         setStage("analyzing");
-        measured = await analyzeAudio(decoded, setStageProgress);
+        measured = await analyzeAudio(decoded, (p) => {
+          if (generation === generationRef.current) setStageProgress(p);
+        });
+        if (generation !== generationRef.current) return;
         setAnalysis(measured);
       } catch (err) {
+        if (generation !== generationRef.current) return;
         setError(
           decodeErrorMessage(
             err,
@@ -199,15 +240,19 @@ const AudioEnhancer = () => {
       // Enhance straight away, so the first thing you see is a finished result
       await renderPreview(decoded, measured, planEnhancement(measured, options));
     },
-    [options, renderPreview, trackUrl]
+    [options, renderPreview, showOriginal, showRendered, urls]
   );
 
   const handleReset = (): void => {
+    generationRef.current += 1;
+    renderRef.current += 1;
     setFile(null);
     setBuffer(null);
     setAnalysis(null);
-    setRendered(null);
-    setOriginalUrl(null);
+    showRendered(null);
+    showOriginal(null);
+    setStage("idle");
+    setStageProgress(0);
     setError(null);
     setOptions(DEFAULT_OPTIONS);
   };
@@ -247,22 +292,15 @@ const AudioEnhancer = () => {
       const blob = await exportAudioBuffer(enhanced, format, bitrate, (p) =>
         setExportProgress(0.6 + p * 0.4)
       );
-      downloadBlob(blob, `${baseName(file.name)}-enhanced.${format}`);
-    } catch {
-      setError("Something went wrong while exporting. Please try again.");
+      downloadBlob(blob, outputFileName(file.name, "enhanced", format));
+    } catch (err) {
+      setError(decodeErrorMessage(err, "Something went wrong while exporting. Please try again."));
     } finally {
       setIsExporting(false);
     }
   };
 
-  const errorBanner = error && (
-    <div
-      role="alert"
-      className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"
-    >
-      {error}
-    </div>
-  );
+  const errorBanner = <ErrorBanner message={error} onDismiss={() => setError(null)} />;
 
   if (!file || !buffer || !analysis || !plan) {
     const busy = stage !== "idle";
@@ -300,7 +338,12 @@ const AudioEnhancer = () => {
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-      <div className="flex flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-5">
+        <ReplaceFileDrop
+          enabled={!isExporting && stage === "idle"}
+          onFiles={(files) => void handleFile(files[0])}
+          onReject={setError}
+        />
         <FileInfoCard file={file} buffer={buffer} onReset={handleReset} />
 
         {/* The result, first: what we found, and the before/after to judge it by */}
@@ -362,7 +405,7 @@ const AudioEnhancer = () => {
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
               <span className={labelClass}>Before</span>
-              {originalUrl && <audio controls src={originalUrl} className="w-full" />}
+              {originalUrl && <AudioPreview src={originalUrl} label="Original audio" />}
             </div>
             <div>
               <span className={labelClass}>
@@ -374,7 +417,7 @@ const AudioEnhancer = () => {
                 )}
               </span>
               {preview ? (
-                <audio controls src={preview.url} className="w-full" />
+                <AudioPreview src={preview.url} label="Enhanced preview" />
               ) : (
                 <button
                   type="button"

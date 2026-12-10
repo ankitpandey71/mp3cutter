@@ -24,6 +24,8 @@ export interface Tool {
   description: string;
   keywords: string[];
   badge: string;
+  /** Short search phrase shown above the headline, inside the h1; defaults to the name */
+  kicker?: string;
   heading: { before: string; highlight: string };
   intro: string;
   icon: string;
@@ -84,7 +86,7 @@ const freeFeature: ToolFeature = {
 const formatsFaq: ToolFaq = {
   question: "Which audio formats are supported?",
   answer:
-    "You can open MP3, WAV, OGG, M4A, AAC and FLAC files (anything your browser can decode), and export the result as MP3 (128–320 kbps) or lossless WAV.",
+    "You can open MP3, WAV, M4A, AAC, OGG, Opus and FLAC files, plus the soundtrack of most MP4 and WEBM videos — anything your browser can decode — and export the result as MP3 (128–320 kbps) or lossless WAV.",
 };
 
 const privacyFaq: ToolFaq = {
@@ -112,6 +114,7 @@ export const mp3Cutter: Tool = {
     "cut audio without upload",
   ],
   badge: "Runs 100% in your browser",
+  kicker: "Free Online MP3 Cutter",
   heading: { before: "Cut audio with", highlight: "studio precision" },
   intro:
     "Trim intros, remove silence, or grab the perfect clip. Free, private, and fast — your audio is never uploaded anywhere.",
@@ -119,17 +122,17 @@ export const mp3Cutter: Tool = {
   features: [
     privacyFeature,
     {
-      title: "Studio-grade export",
-      body: "MP3 up to 320 kbps or lossless WAV, with smooth fade in and fade out.",
+      title: "Keep it or cut it out",
+      body: "Save just the part you select, or delete it from the middle and join the rest. Export MP3 up to 320 kbps or lossless WAV, with fades.",
       icon: icons.sparkles,
     },
     freeFeature,
   ],
   stepsTitle: "How to cut an MP3 online",
   steps: [
-    { title: "Drop your file", body: "MP3, WAV, OGG, M4A, AAC or FLAC." },
-    { title: "Select the part", body: "Drag the handles on the waveform." },
-    { title: "Preview & polish", body: "Play the clip and add fades." },
+    { title: "Drop your file", body: "MP3, WAV, M4A, OGG, FLAC — or a video." },
+    { title: "Select the part", body: "Drag the handles, type exact times, or tap a preset like TikTok 15s." },
+    { title: "Keep or cut out", body: "Download the selection, or remove it and keep the rest. Add fades." },
     { title: "Download", body: "Export as MP3 or WAV in one click." },
   ],
   faqs: [
@@ -141,9 +144,24 @@ export const mp3Cutter: Tool = {
     privacyFaq,
     formatsFaq,
     {
+      question: "How do I cut out the middle of a song?",
+      answer:
+        "Select the part you want to remove, switch the selection to “Cut it out”, and download. SnipAudio deletes the highlighted section and joins the two ends with a tiny crossfade, so there's no click at the join. Use “Preview the cut” to hear it first.",
+    },
+    {
+      question: "Does cutting an MP3 lower its quality?",
+      answer:
+        "Saving re-encodes the audio, so pick 256 or 320 kbps MP3 to keep it sounding like the original, or WAV for a lossless copy. A 192 kbps export is the sensible default and sounds the same as the source to most listeners.",
+    },
+    {
+      question: "Is there a file size or length limit?",
+      answer:
+        "There's no fixed limit — files up to 1 GB can be opened, and the real ceiling is your device's memory. Hour-long recordings work on most computers; on phones, files under about an hour are safest.",
+    },
+    {
       question: "Does it work on phones and tablets?",
       answer:
-        "Yes. SnipAudio runs in any modern browser on Android, iPhone, iPad, Windows, macOS and Linux — there is nothing to install.",
+        "Yes. SnipAudio runs in any modern browser on Android, iPhone, iPad, Windows, macOS and Linux — there is nothing to install. On a phone, use the “Start at playhead” and “End at playhead” buttons to set the cut precisely.",
     },
   ],
 };

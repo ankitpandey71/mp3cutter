@@ -1,20 +1,30 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl, ogImagePath, pageUrl, siteConfig } from "@/lib/site";
 import { tools } from "@/lib/tools";
 
-const pages: MetadataRoute.Sitemap = [
-  ...tools.map((tool) => ({
-    url: `${siteConfig.url}${tool.path === "/" ? "" : tool.path}`,
-    changeFrequency: "weekly" as const,
-    priority: tool.path === "/" ? 1 : 0.9,
-  })),
-  { url: `${siteConfig.url}/tools`, changeFrequency: "weekly", priority: 0.7 },
-  { url: `${siteConfig.url}/about`, changeFrequency: "monthly", priority: 0.5 },
-  // { url: `${siteConfig.url}/monetization`, changeFrequency: "monthly", priority: 0.3 },
-  { url: `${siteConfig.url}/privacy`, changeFrequency: "yearly", priority: 0.3 },
-];
+/**
+ * lastModified comes from siteConfig.updated rather than the build time: a
+ * date that changes on every deploy, whatever changed, teaches crawlers to
+ * ignore it. Each entry also lists its social card, so the images can show up
+ * in image search.
+ */
+const entry = (
+  path: string,
+  changeFrequency: NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>,
+  priority: number
+): MetadataRoute.Sitemap[number] => ({
+  url: pageUrl(path),
+  lastModified: siteConfig.updated,
+  changeFrequency,
+  priority,
+  images: [absoluteUrl(ogImagePath(path))],
+});
 
-const sitemap = (): MetadataRoute.Sitemap =>
-  pages.map((page) => ({ ...page, lastModified: new Date() }));
+const sitemap = (): MetadataRoute.Sitemap => [
+  ...tools.map((tool) => entry(tool.path, "weekly", tool.path === "/" ? 1 : 0.9)),
+  entry("/tools", "weekly", 0.7),
+  entry("/about", "monthly", 0.5),
+  entry("/privacy", "yearly", 0.3),
+];
 
 export default sitemap;

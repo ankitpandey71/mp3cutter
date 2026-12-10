@@ -14,10 +14,11 @@ const securityHeaders = [
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
-  // microphone stays on for the voice recorder; everything else is denied
+  // microphone stays on for the voice recorder; everything else is denied.
+  // (No "interest-cohort": browsers dropped FLoC and log a console error for it.)
   {
     key: "Permissions-Policy",
-    value: "camera=(), geolocation=(), interest-cohort=(), microphone=(self)",
+    value: "camera=(), geolocation=(), microphone=(self)",
   },
 ];
 

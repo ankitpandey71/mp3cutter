@@ -12,8 +12,9 @@ const toolUrl = (tool: Tool) => `${siteConfig.url}${tool.path === "/" ? "" : too
 const keyFacts = [
   "Runs entirely in the browser with the Web Audio API — audio files are never uploaded to a server.",
   "Free, with no signup, no watermark and no file-count limits.",
-  "Opens MP3, WAV, OGG, M4A, AAC and FLAC; exports MP3 or WAV.",
-  "Works in modern desktop and mobile browsers; files are limited only by the device's memory.",
+  "Opens MP3, WAV, M4A, AAC, OGG, Opus and FLAC files, plus the soundtrack of most MP4 and WEBM videos; exports MP3 (128–320 kbps) or lossless WAV.",
+  "The cutter can keep a selection, or cut a section out of the middle and join the rest with a click-free crossfade.",
+  "Works in current Chrome, Edge, Firefox and Safari on desktop and mobile; files up to 1 GB open, limited in practice by the device's memory.",
 ];
 
 const header = () =>
@@ -23,6 +24,8 @@ const header = () =>
     `> ${siteConfig.description}`,
     "",
     `${siteConfig.name} is a set of free, private, browser-based audio tools at ${siteConfig.url}.`,
+    "",
+    `Last updated: ${siteConfig.updated}`,
     "",
     "Key facts:",
     ...keyFacts.map((fact) => `- ${fact}`),

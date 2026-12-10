@@ -6,6 +6,7 @@ export const metadata = {
     description:
       "A transparent look at how SnipAudio funds free, private audio tools through ads, donations and sponsorships.",
     path: "/monetization",
+    image: "/opengraph-image",
   }),
   // hidden for now: unlinked and kept out of search results
   robots: { index: false, follow: false },

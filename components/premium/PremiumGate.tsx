@@ -125,13 +125,18 @@ const PremiumGate = ({ reason, onClose }: PremiumGateProps) => {
           <a href={checkout ?? "#"} className="btn-primary w-full justify-center px-6 py-3 text-center">
             Continue to checkout
           </a>
-        ) : (
+        ) : process.env.NODE_ENV === "development" ? (
+          // Setup notes are for whoever runs the site, never for its visitors
           <p className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-700 dark:text-amber-300">
             Checkout isn&apos;t connected yet. Set{" "}
             <code className="font-mono">NEXT_PUBLIC_PREMIUM_CHECKOUT_URL</code> to your Stripe or
             LemonSqueezy link, and{" "}
             <code className="font-mono">NEXT_PUBLIC_PREMIUM_CODES</code> to the access codes you
-            hand out. Until then, premium can only be unlocked with a code.
+            hand out. Until then, premium can only be unlocked with a code. (Only shown in development.)
+          </p>
+        ) : (
+          <p className="rounded-xl border border-violet-500/20 bg-violet-500/5 px-4 py-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+            Online checkout is coming soon. If you&apos;ve been given an access code, enter it below.
           </p>
         )}
 

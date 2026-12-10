@@ -3,18 +3,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import FileDropzone from "./FileDropzone";
 import WaveformEditor, { type WaveformEditorHandle } from "./WaveformEditor";
-import SelectionControls from "./SelectionControls";
+import SelectionControls, { type SelectionMode } from "./SelectionControls";
 import ExportPanel from "./ExportPanel";
 import FileInfoCard from "./FileInfoCard";
-import AdSlot from "@/components/ads/AdSlot";
+import AdSlot, { adsEnabled } from "@/components/ads/AdSlot";
+import ToolWorkspace from "@/components/tools/ToolWorkspace";
+import ErrorBanner from "@/components/ui/ErrorBanner";
+import ReplaceFileDrop from "@/components/ui/ReplaceFileDrop";
+import StatusToast from "@/components/ui/StatusToast";
 import {
   decodeAudioFile,
   decodeErrorMessage,
   getFadedBuffer,
+  removeRange,
   sliceAudioBuffer,
 } from "@/lib/audio/decode";
 import { exportAudioBuffer, type ExportFormat } from "@/lib/audio/encode";
-import { baseName, downloadBlob } from "@/lib/utils/download";
+import { downloadBlob, outputFileName } from "@/lib/utils/download";
 import type { Range } from "@/lib/presets";
 
 export interface CutterPreset {
@@ -32,46 +37,73 @@ interface MP3CutterProps {
   preset?: CutterPreset;
 }
 
+interface LoadedAudio {
+  file: File;
+  buffer: AudioBuffer;
+  /** Distinguishes two loads of the same file, so the waveform starts fresh */
+  id: number;
+}
+
 const MP3Cutter = ({ preset = {} }: MP3CutterProps) => {
-  const [file, setFile] = useState<File | null>(null);
-  const [audioBuffer, setAudioBuffer] = useState<AudioBuffer | null>(null);
+  const [audio, setAudio] = useState<LoadedAudio | null>(null);
   const [range, setRange] = useState<Range>({ start: 0, end: 0 });
-  const [duration, setDuration] = useState(0);
-  const editorRef = useRef<WaveformEditorHandle>(null);
-  const [playbackKey, setPlaybackKey] = useState(0);
-  const [isDecoding, setIsDecoding] = useState(false);
+  const [mode, setMode] = useState<SelectionMode>("keep");
+  const [decodingName, setDecodingName] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const editorRef = useRef<WaveformEditorHandle>(null);
+  /** Bumped on every new file or reset, so a slow decode can't land on top of a newer one */
+  const requestRef = useRef(0);
   const rangeRef = useRef(range);
   useEffect(() => {
     rangeRef.current = range;
   }, [range]);
 
-  const handleFileSelected = useCallback(async (selected: File) => {
-    setError(null);
-    setIsDecoding(true);
-    try {
-      const decoded = await decodeAudioFile(selected);
-      setAudioBuffer(decoded);
-      setFile(selected);
-    } catch (err) {
-      setError(
-        decodeErrorMessage(
-          err,
-          "We couldn't read that audio file. Try a different file or format (MP3, WAV, OGG, M4A)."
-        )
-      );
-    } finally {
-      setIsDecoding(false);
-    }
-  }, []);
+  // A capped tool (ringtones) has no use for cutting out the middle of a song
+  const allowRemoveMode = !preset.maxSelection;
+  const isDecoding = decodingName !== null;
+
+  const initialRangeFor = useCallback(
+    (duration: number): Range => {
+      const length = Math.min(duration, preset.selectionLength ?? preset.maxSelection ?? duration);
+      return { start: 0, end: length };
+    },
+    [preset.selectionLength, preset.maxSelection]
+  );
+
+  const handleFileSelected = useCallback(
+    async (selected: File) => {
+      const request = ++requestRef.current;
+      setError(null);
+      setDecodingName(selected.name);
+      try {
+        const buffer = await decodeAudioFile(selected);
+        if (request !== requestRef.current) return;
+        setRange(initialRangeFor(buffer.duration));
+        setMode("keep");
+        setAudio({ file: selected, buffer, id: request });
+      } catch (err) {
+        if (request !== requestRef.current) return;
+        setError(
+          decodeErrorMessage(
+            err,
+            "We couldn't read that file. Try a different file or format (MP3, WAV, M4A, OGG)."
+          )
+        );
+      } finally {
+        if (request === requestRef.current) setDecodingName(null);
+      }
+    },
+    [initialRangeFor]
+  );
 
   const handleReset = (): void => {
-    setFile(null);
-    setAudioBuffer(null);
+    requestRef.current += 1;
+    setAudio(null);
     setRange({ start: 0, end: 0 });
-    setDuration(0);
+    setMode("keep");
+    setDecodingName(null);
     setError(null);
   };
 
@@ -81,97 +113,108 @@ const MP3Cutter = ({ preset = {} }: MP3CutterProps) => {
     editorRef.current?.setRegion(next.start, next.end);
   }, []);
 
+  const handleModeChange = (next: SelectionMode): void => {
+    setMode(next);
+    if (next !== "remove" || !audio) return;
+    // Cutting out (nearly) everything leaves nothing to download — start from the middle fifth
+    const { duration } = audio.buffer;
+    if (range.end - range.start >= duration * 0.9) {
+      handleRangeChange({ start: duration * 0.4, end: duration * 0.6 });
+    }
+  };
+
   const handleExport = useCallback(
     async (format: ExportFormat, bitrate: number, fadeIn: number, fadeOut: number) => {
-      if (!audioBuffer || !file) return;
+      if (!audio) return;
       setIsExporting(true);
       setProgress(0);
+      setError(null);
       try {
         const { start, end } = rangeRef.current;
-        let clip = sliceAudioBuffer(audioBuffer, start, end);
-        clip = getFadedBuffer(clip, fadeIn, fadeOut);
-
-        const blob = await exportAudioBuffer(clip, format, bitrate, (p) =>
-          setProgress(p)
-        );
-
-        downloadBlob(blob, `${baseName(file.name)}-${preset.fileSuffix ?? "cut"}.${format}`);
-      } catch {
-        setError("Something went wrong while exporting. Please try again.");
+        const edited =
+          mode === "remove"
+            ? removeRange(audio.buffer, start, end)
+            : sliceAudioBuffer(audio.buffer, start, end);
+        const clip = getFadedBuffer(edited, fadeIn, fadeOut);
+        const blob = await exportAudioBuffer(clip, format, bitrate, setProgress);
+        const suffix = mode === "remove" ? "edited" : (preset.fileSuffix ?? "cut");
+        downloadBlob(blob, outputFileName(audio.file.name, suffix, format));
+      } catch (err) {
+        setError(decodeErrorMessage(err, "Something went wrong while exporting. Please try again."));
       } finally {
         setIsExporting(false);
       }
     },
-    [audioBuffer, file, preset.fileSuffix]
+    [audio, mode, preset.fileSuffix]
   );
 
-  const errorBanner = error && (
-    <div
-      role="alert"
-      className="flex items-start gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="mt-0.5 h-4 w-4 shrink-0">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-      </svg>
-      {error}
-    </div>
-  );
+  const errorBanner = <ErrorBanner message={error} onDismiss={() => setError(null)} />;
 
-  if (!file) {
+  if (!audio) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-        <FileDropzone onFilesSelected={(files) => handleFileSelected(files[0])} isLoading={isDecoding} />
+        <FileDropzone
+          onFilesSelected={(files) => void handleFileSelected(files[0])}
+          isLoading={isDecoding}
+          loadingLabel={decodingName ? `Opening ${decodingName}…` : undefined}
+        />
         {errorBanner}
         <AdSlot slot="cutter-empty-state" />
       </div>
     );
   }
 
+  const { file, buffer } = audio;
+  const selectionLength = Math.max(0, range.end - range.start);
+
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-      <div className="flex flex-col gap-5">
-        <FileInfoCard file={file} buffer={audioBuffer} onReset={handleReset} />
+    <ToolWorkspace aside={adsEnabled ? <AdSlot slot="cutter-sidebar" orientation="vertical" /> : undefined}>
+      <ReplaceFileDrop
+        enabled={!isExporting && !isDecoding}
+        onFiles={(files) => void handleFileSelected(files[0])}
+        onReject={setError}
+      />
+      <StatusToast message={decodingName ? `Opening ${decodingName}…` : null} />
 
-        <WaveformEditor
-          ref={editorRef}
-          file={file}
-          onRegionChange={(start, end) => setRange({ start, end })}
-          onDurationReady={setDuration}
-          onRestart={() => setPlaybackKey((k) => k + 1)}
-          selectionLength={preset.selectionLength}
-          maxSelection={preset.maxSelection}
-          playbackKey={playbackKey}
-        />
+      <FileInfoCard file={file} buffer={buffer} onReset={handleReset} />
 
-        {duration > 0 && (
-          <SelectionControls
-            range={range}
-            duration={duration}
-            onChange={handleRangeChange}
-            maxSelection={preset.maxSelection}
-          />
-        )}
+      <WaveformEditor
+        key={audio.id}
+        ref={editorRef}
+        file={file}
+        buffer={buffer}
+        initialRange={range}
+        onRegionChange={(start, end) => setRange({ start, end })}
+        maxSelection={preset.maxSelection}
+        removeMode={mode === "remove"}
+      />
 
-        {audioBuffer && (
-          <ExportPanel
-            start={range.start}
-            end={range.end}
-            fileName={file.name}
-            isExporting={isExporting}
-            progress={progress}
-            onExport={handleExport}
-            defaultFadeIn={preset.fadeIn}
-            defaultFadeOut={preset.fadeOut}
-          />
-        )}
+      <SelectionControls
+        range={range}
+        duration={buffer.duration}
+        onChange={handleRangeChange}
+        maxSelection={preset.maxSelection}
+        mode={mode}
+        onModeChange={allowRemoveMode ? handleModeChange : undefined}
+      />
 
-        {errorBanner}
-      </div>
+      <ExportPanel
+        start={range.start}
+        end={range.end}
+        outputDuration={mode === "remove" ? Math.max(0, buffer.duration - selectionLength) : undefined}
+        fileName={file.name}
+        isExporting={isExporting}
+        progress={progress}
+        onExport={handleExport}
+        defaultFadeIn={preset.fadeIn}
+        defaultFadeOut={preset.fadeOut}
+        actionLabel={mode === "remove" ? "Cut Out & Download" : "Cut & Download"}
+        sampleRate={buffer.sampleRate}
+        channels={buffer.numberOfChannels}
+      />
 
-      <aside className="flex flex-col gap-4">
-        <AdSlot slot="cutter-sidebar" orientation="vertical" />
-      </aside>
-    </div>
+      {errorBanner}
+    </ToolWorkspace>
   );
 };
 

@@ -1,15 +1,20 @@
+import JsonLd from "@/components/seo/JsonLd";
+import { contentPageJsonLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/site";
+
+const description =
+  "SnipAudio processes all audio locally in your browser. Learn what data, if any, we collect and which third parties are involved.";
 
 export const metadata = pageMetadata({
   title: "Privacy Policy",
-  description:
-    "SnipAudio processes all audio locally in your browser. Learn what data, if any, we collect and which third parties are involved.",
+  description,
   path: "/privacy",
 });
 
 const PrivacyPage = () => {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-14 leading-relaxed sm:px-6 text-zinc-600 dark:text-zinc-300">
+      <JsonLd data={contentPageJsonLd({ path: "/privacy", name: "Privacy Policy", description })} />
       <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white">Privacy Policy</h1>
       <p>
         SnipAudio is designed to be private by default. Audio files you select
